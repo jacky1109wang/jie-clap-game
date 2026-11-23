@@ -33,10 +33,14 @@ ZERO, HALF = core.ZERO, core.HALF
 PT_VALUES = tuple(range(0, 21, 2))
 TK_VALUES = (0, 1, 2)
 PLAYER_HP = (1, 2, 3, 4, 6, 8, 10, 12)
+PLAYER_HP_PHASE3 = tuple(range(1, 13))
 AI_HP = {
+    # Phase 1/2: the boss believes the player has only 0.5 HP.
     1: (1, 2, 3, 4),
     2: (1, 2, 3, 4),
-    3: (1, 2, 3, 4, 5, 6, 7, 8, 9),
+    # Phase 3: the boss believes its own HP is the sum of the four boxes:
+    # 3.0 + 3.0 + 3.0 + 4.5 = 13.5 (27 half-HP units).
+    3: (9, 15, 21, 27),
 }
 PHASE_ACTIONS = {
     1: (1, 2, 9, 11, 14),
@@ -92,10 +96,11 @@ def effects(a0, a1, phase):
 
 def states_for(phase):
     ai_hp = AI_HP[phase]
+    player_hp = (1,) if phase < 3 else PLAYER_HP_PHASE3
     return [
         (h0, p0, t0, h1, p1, t1)
         for h0, h1, p0, p1, t0, t1 in product(
-            ai_hp, PLAYER_HP, PT_VALUES, PT_VALUES, TK_VALUES, TK_VALUES
+            ai_hp, player_hp, PT_VALUES, PT_VALUES, TK_VALUES, TK_VALUES
         )
     ]
 
@@ -137,16 +142,20 @@ def process_chunk(args):
                 hp0 = h0 * 0.5 - float(d0)
                 hp1 = h1 * 0.5 - float(d1)
                 if hp0 <= 0 and hp1 <= 0:
-                    matrix[i, j] = 0.0
+                    # Phase 1/2: the boss imagines the player at 0.5 HP.
+                    # If its own hit lands and the player also kills it, the
+                    # simulated result is a boss win, not a draw.
+                    matrix[i, j] = 1.0 if phase < 3 and d1 >= 0.5 else 0.0
                     continue
                 if hp0 <= 0:
-                    matrix[i, j] = -1.0
+                    matrix[i, j] = 1.0 if phase < 3 and d1 >= 0.5 else -1.0
                     continue
                 if hp1 <= 0:
                     matrix[i, j] = 1.0
                     continue
                 nh0 = hp_bucket(int(round(hp0 * 2)), AI_HP[phase])
-                nh1 = hp_bucket(int(round(hp1 * 2)), PLAYER_HP)
+                player_choices = (1,) if phase < 3 else PLAYER_HP_PHASE3
+                nh1 = hp_bucket(int(round(hp1 * 2)), player_choices)
                 np0 = pt_bucket(p0 + dpt0)
                 np1 = pt_bucket(p1 + dpt1)
                 nt0 = max(0, min(2, t0 + dtk0))

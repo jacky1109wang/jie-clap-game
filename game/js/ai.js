@@ -120,9 +120,10 @@ export function chosenActionScore(action) {
 const BOSS_AI_HP = {
   1: [1, 2, 3, 4],
   2: [1, 2, 3, 4],
-  3: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  // 第三阶段：四个留样盒的血量和 = 3 + 3 + 3 + 4.5 = 13.5
+  3: [9, 15, 21, 27],
 };
-const BOSS_PLAYER_HP = [1, 2, 3, 4, 6, 8, 10, 12];
+const BOSS_PLAYER_HP = Array.from({ length: 12 }, (_, index) => index + 1);
 const BOSS_PHASE_SKILLS = {
   1: new Set([1, 2, 9, 11, 14]),
   2: new Set([1, 2, 3, 4, 5, 6, 7, 10, 11, 13, 15, 16, 17, 18, 19, 21]),
@@ -143,8 +144,14 @@ function bossPtBucket(value) {
 
 export function bossStateKey(player, opponent, phase) {
   const hpChoices = BOSS_AI_HP[phase] || BOSS_AI_HP[3];
-  const h0 = nearestBucket(Math.max(1, Math.ceil(player.hp * 2)), hpChoices);
-  const h1 = nearestBucket(Math.max(1, Math.ceil(opponent.hp * 2)), BOSS_PLAYER_HP);
+  // 第一阶段/第二阶段：Boss 只“看见”玩家 0.5 血。
+  // 第三阶段：Boss 只“看见”四个留样盒的总血量 13.5。
+  const h0 = phase >= 3
+    ? 27
+    : nearestBucket(Math.max(1, Math.ceil(player.hp * 2)), hpChoices);
+  const h1 = phase >= 3
+    ? nearestBucket(Math.max(1, Math.ceil(opponent.hp * 2)), BOSS_PLAYER_HP)
+    : 1;
   const pt0 = bossPtBucket(player.pt);
   const pt1 = bossPtBucket(opponent.pt);
   const tk0 = Math.max(0, Math.min(2, Math.floor(player.tk)));

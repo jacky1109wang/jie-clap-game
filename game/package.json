@@ -1,6 +1,7 @@
 {
   "name": "jie-clap-game",
-  "version": "0.9.0",
+  "version": "1.0.0-alpha-test",
+  "displayVersion": "1.0-alpha_test",
   "private": true,
   "type": "module",
   "description": "结 · 拍手对战单人试玩版"

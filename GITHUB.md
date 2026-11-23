@@ -61,7 +61,7 @@ Would you like to create a repository here instead?
 1. 左下角 Summary 填：
 
 ```text
-Initial commit: 0.9 playable build
+Initial commit: 1.0-alpha_test playable build
 ```
 
 2. 点击 **Commit to main**。
@@ -118,13 +118,13 @@ https://abc.github.io/jie-clap-game/
 3. Tag 填：
 
 ```text
-v0.9.0
+v1.0-alpha_test
 ```
 
 4. Title 填：
 
 ```text
-0.9.0 — Boss 阶段 AI / 成就系统
+1.0-alpha_test — Boss 阶段 AI / 成就系统
 ```
 
 5. 在附件区域上传：
@@ -170,7 +170,7 @@ Copy-Item "dist\结-拍手对战.html" "docs\index.html" -Force
 ```powershell
 git init
 git add .
-git commit -m "Initial commit: 0.9 playable build"
+git commit -m "Initial commit: 1.0-alpha_test playable build"
 git branch -M main
 git remote add origin https://github.com/你的用户名/jie-clap-game.git
 git push -u origin main

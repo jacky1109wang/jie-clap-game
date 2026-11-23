@@ -4,9 +4,10 @@ using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("JIE - Clap Duel")]
-[assembly: AssemblyDescription("JIE - Clap Duel single-player game")]
+[assembly: AssemblyTitle("JIE - Clap Duel 1.0-alpha_test")]
+[assembly: AssemblyDescription("JIE - Clap Duel 1.0-alpha_test single-player build")]
 [assembly: AssemblyProduct("JIE - Clap Duel")]
+[assembly: AssemblyInformationalVersion("1.0-alpha_test")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
 
