@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <title>结 · 拍手对战</title>
+  <meta name="description" content="结 · 拍手对战。两掌之间，胜负已定。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d12'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='40' font-family='serif' fill='%23e6bc78'%3E结%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/battle.css">
+  <link rel="stylesheet" href="css/fx.css">
+  <link rel="stylesheet" href="css/story.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-glow glow-a"></span>
+    <span class="ambient-glow glow-b"></span>
+    <span class="ambient-grid"></span>
+    <span class="ambient-ring ring-a"></span>
+    <span class="ambient-ring ring-b"></span>
+  </div>
+
+  <main id="app">
+    <!-- 首页 -->
+    <section class="screen screen-home is-active" id="screen-home" aria-labelledby="home-title">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <span class="brand-seal">结</span>
+          <span class="brand-copy">
+            <b>JIE</b>
+            <small>拍手对战</small>
+          </span>
+        </div>
+        <span class="edition">单人试玩版 · 0.9</span>
+      </header>
+
+      <div class="home-content">
+        <div class="hero">
+          <p class="kicker"><span></span>THE CLAP DUEL<span></span></p>
+          <div class="hero-mark" aria-hidden="true">
+            <span class="hero-orbit orbit-one"></span>
+            <span class="hero-orbit orbit-two"></span>
+            <span class="hero-seal">结</span>
+            <span class="seal-note">拍手<br>对战</span>
+            <span class="hero-tick tick-one"></span>
+            <span class="hero-tick tick-two"></span>
+            <span class="hero-vertical">两掌之间</span>
+          </div>
+          <h1 id="home-title">拍两下，<br><em>定胜负。</em></h1>
+          <p class="hero-desc">从二十四式中择一出手。挡、吸、拉、反弹——<br>在纳什均衡的注视下，猜中对手的下一步。</p>
+          <div class="hero-tags" aria-label="游戏特征">
+            <span>1V1</span>
+            <span>24 式</span>
+            <span>NASH AI</span>
+          </div>
+        </div>
+
+        <nav class="home-menu" aria-label="主菜单">
+          <div class="menu-rule" aria-hidden="true"><span>MAIN MENU</span></div>
+          <button class="menu-item" type="button" id="menu-story">
+            <span class="menu-index">01</span>
+            <span class="menu-copy"><strong>故事模式</strong><small>STORY MODE</small></span>
+            <span class="menu-state is-live">进入 <i>↗</i></span>
+          </button>
+          <button class="menu-item is-primary" type="button" id="menu-versus">
+            <span class="menu-index">02</span>
+            <span class="menu-copy"><strong>对战模式</strong><small>VERSUS</small></span>
+            <span class="menu-state is-live">进入 <i>↗</i></span>
+          </button>
+          <button class="menu-item" type="button" id="menu-settings">
+            <span class="menu-index">03</span>
+            <span class="menu-copy"><strong>选项与设置</strong><small>OPTIONS</small></span>
+            <span class="menu-state is-live">进入 <i>↗</i></span>
+          </button>
+          <button class="menu-item is-quiet" type="button" id="menu-exit">
+            <span class="menu-index">04</span>
+            <span class="menu-copy"><strong>退出游戏</strong><small>EXIT</small></span>
+            <span class="menu-state">离开 <i>→</i></span>
+          </button>
+        </nav>
+      </div>
+
+      <footer class="home-footer">
+        <span>向原版《结》致敬</span>
+        <span class="footer-line"></span>
+        <span>拍 · 拍 · 出 · 招</span>
+      </footer>
+    </section>
+
+    <!-- 对战模式选择 -->
+    <section class="screen screen-versus" id="screen-versus" aria-labelledby="versus-title">
+      <header class="topbar">
+        <button class="back-btn" type="button" id="versus-back"><span>←</span> 返回</button>
+        <div class="brand-lockup brand-lockup-small">
+          <span class="brand-seal">结</span>
+          <span class="brand-copy"><b>VERSUS</b><small>对战模式</small></span>
+        </div>
+        <span class="edition">选择对手</span>
+      </header>
+
+      <div class="versus-content">
+        <header class="section-heading">
+          <p class="kicker"><span></span>CHOOSE YOUR OPPONENT<span></span></p>
+          <h1 id="versus-title">与谁对坐？</h1>
+          <p>单人已开放。多人联机正在打磨中。</p>
+        </header>
+
+        <div class="difficulty-panel">
+          <div class="difficulty-head">
+            <div>
+              <span class="eyebrow">DIFFICULTY</span>
+              <h2>选择 AI 强度</h2>
+            </div>
+            <p>目标 AI 胜率以纳什模型 50% 为基准</p>
+          </div>
+          <div class="difficulty-grid" id="difficulty-grid" role="radiogroup" aria-label="AI 难度">
+            <button class="difficulty-card" type="button" data-difficulty="hell" role="radio" aria-checked="false">
+              <span class="difficulty-card-top"><b>地狱</b><small>HELL</small></span>
+              <span class="difficulty-rate">AI 50%</span>
+              <span class="difficulty-desc">纯纳什 · 基准 100%</span>
+            </button>
+            <button class="difficulty-card" type="button" data-difficulty="hard" role="radio" aria-checked="false">
+              <span class="difficulty-card-top"><b>困难</b><small>HARD</small></span>
+              <span class="difficulty-rate">AI 40%</span>
+              <span class="difficulty-desc">基准 80%</span>
+            </button>
+            <button class="difficulty-card" type="button" data-difficulty="normal" role="radio" aria-checked="false">
+              <span class="difficulty-card-top"><b>普通</b><small>NORMAL</small></span>
+              <span class="difficulty-rate">AI 30%</span>
+              <span class="difficulty-desc">基准 60%</span>
+            </button>
+            <button class="difficulty-card" type="button" data-difficulty="easy" role="radio" aria-checked="false">
+              <span class="difficulty-card-top"><b>简单</b><small>EASY</small></span>
+              <span class="difficulty-rate">AI 15%</span>
+              <span class="difficulty-desc">基准 30%</span>
+            </button>
+          </div>
+          <p class="difficulty-note" id="difficulty-note">普通 · AI 目标胜率 30% · 对应纳什基准的 60%。</p>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-card mode-solo" type="button" id="start-single">
+            <span class="mode-number">01</span>
+            <span class="mode-visual" aria-hidden="true">
+              <span class="duel-orb player-orb">你</span>
+              <span class="duel-line"><i></i><i></i></span>
+              <span class="duel-orb ai-orb">AI</span>
+            </span>
+            <span class="mode-copy">
+              <span class="mode-tag">SOLO · 单人游戏</span>
+              <strong>与纳什 AI 对坐</strong>
+              <span class="mode-desc">你坐在左席，AI 坐在右席。二十四式全部展开，看穿它的策略，也小心它看穿你。</span>
+              <span class="mode-cta">进入道场 <i>→</i></span>
+            </span>
+          </button>
+
+          <button class="mode-card mode-online is-locked" type="button" data-locked-message="多人游戏将在后续版本开放。" aria-disabled="true">
+            <span class="mode-number">02</span>
+            <span class="mode-visual" aria-hidden="true">
+              <span class="duel-orb player-orb">你</span>
+              <span class="duel-line is-dashed"><i></i><i></i></span>
+              <span class="duel-orb ai-orb">?</span>
+            </span>
+            <span class="mode-copy">
+              <span class="mode-tag">ONLINE · 多人游戏</span>
+              <strong>等待另一位玩家</strong>
+              <span class="mode-desc">在线匹配与好友对局将在后续版本开放。先与策略核心过过招吧。</span>
+              <span class="mode-cta is-muted">暂未开放 <i>锁</i></span>
+            </span>
+          </button>
+        </div>
+
+        <p class="versus-note"><span class="status-dot"></span> 当前为单人试玩版 · AI 基于原版 1v1 纳什均衡策略表，按难度调整采样</p>
+      </div>
+    </section>
+
+    <!-- 故事模式 -->
+    <section class="screen screen-story" id="screen-story" aria-labelledby="story-title">
+      <header class="topbar">
+        <button class="back-btn" type="button" id="story-back"><span>←</span> 返回</button>
+        <div class="brand-lockup brand-lockup-small">
+          <span class="brand-seal">结</span>
+          <span class="brand-copy"><b>STORY</b><small>故事模式</small></span>
+        </div>
+        <span class="edition">STORY · 全 8 章</span>
+      </header>
+
+      <div class="story-content">
+        <header class="section-heading">
+          <p class="kicker"><span></span>CHAPTER SELECT<span></span></p>
+          <h1 id="story-title">故事模式</h1>
+          <p>选择存档，再选择章节。长按空格可以跳过对话。</p>
+        </header>
+
+        <section class="story-save-panel" aria-labelledby="story-save-title">
+          <div class="story-panel-head">
+            <div>
+              <span class="eyebrow">SAVE SLOTS</span>
+              <h2 id="story-save-title">三个存档</h2>
+            </div>
+            <p>每个存档独立保存章节进度。</p>
+          </div>
+          <div class="story-slots" id="story-slots"></div>
+          <div class="story-save-actions">
+            <button class="text-btn" type="button" id="story-save">保存当前进度</button>
+            <button class="text-btn is-quiet" type="button" id="story-reset">清空当前存档</button>
+            <span id="story-progress-note"></span>
+          </div>
+        </section>
+
+        <section class="story-chapter-section" aria-labelledby="story-chapter-title">
+          <div class="story-panel-head">
+            <div>
+              <span class="eyebrow">CHAPTERS</span>
+              <h2 id="story-chapter-title">章节</h2>
+            </div>
+            <p>已解锁章节与下一章名称可见；其余章节不显示名称。</p>
+          </div>
+          <div class="story-chapters" id="story-chapters"></div>
+        </section>
+
+        <p class="story-foot">全篇共八章。未解锁章节及后续章节不显示名称。</p>
+      </div>
+    </section>
+
+    <!-- 选项与设置 -->
+    <section class="screen screen-settings" id="screen-settings" aria-labelledby="settings-title">
+      <header class="topbar">
+        <button class="back-btn" type="button" id="settings-back"><span>←</span> 返回</button>
+        <div class="brand-lockup brand-lockup-small">
+          <span class="brand-seal">结</span>
+          <span class="brand-copy"><b>OPTIONS</b><small>选项与设置</small></span>
+        </div>
+        <span class="edition">SYSTEM</span>
+      </header>
+
+      <div class="settings-content">
+        <header class="section-heading">
+          <p class="kicker"><span></span>OPTIONS &amp; SETTINGS<span></span></p>
+          <h1 id="settings-title">选项与设置</h1>
+          <p>调整演武台的辅助功能。其他选项会在后续版本逐步开放。</p>
+        </header>
+
+        <div class="settings-card">
+          <div class="setting-row">
+            <div class="setting-copy">
+              <span class="setting-tag">DEVELOPER</span>
+              <h2>Debug 模式</h2>
+              <p>在战斗界面显示实时调试面板，可以随时修改双方的血量、点数与免单。</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="debug-toggle">
+              <span class="switch-track" aria-hidden="true"><i></i></span>
+              <span class="sr-only">开启 Debug 模式</span>
+            </label>
+          </div>
+          <div class="settings-detail">
+            <span id="debug-status">当前：关闭</span>
+            <p>开启后会保存到当前浏览器。战斗中会出现 DEBUG 入口；关闭后立即隐藏。</p>
+          </div>
+        </div>
+
+        <div class="settings-card settings-card-secondary">
+          <div class="setting-row">
+            <div class="setting-copy">
+              <span class="setting-tag">DISPLAY</span>
+              <h2>显示实时胜率</h2>
+              <p>决定战斗界面的 AI 情报是否显示当前局面的理论胜率。</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="live-odds-toggle" checked>
+              <span class="switch-track" aria-hidden="true"><i></i></span>
+              <span class="sr-only">显示实时胜率</span>
+            </label>
+          </div>
+          <div class="settings-detail">
+            <span id="live-odds-status">当前：显示</span>
+            <p>关闭后战斗界面不再显示实时胜率；对局复盘中的历史胜率走势仍会保留。</p>
+          </div>
+        </div>
+
+        <div class="settings-card settings-card-secondary">
+          <div class="setting-row">
+            <div class="setting-copy">
+              <span class="setting-tag">AUDIO</span>
+              <h2>音效</h2>
+              <p>按键、出招、格挡、受击与胜负结算的音效反馈；不包含背景音乐。</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="sfx-toggle" checked>
+              <span class="switch-track" aria-hidden="true"><i></i></span>
+              <span class="sr-only">开启游戏音效</span>
+            </label>
+          </div>
+          <div class="settings-detail">
+            <span id="sfx-status">当前：开启</span>
+            <p>首次按键后才会启动音频引擎。关闭后所有游戏音效静音，刷新页面仍会保持设置。</p>
+          </div>
+        </div>
+
+        <div class="settings-card settings-card-secondary">
+          <div class="setting-row">
+            <div class="setting-copy">
+              <span class="setting-tag">GUIDE</span>
+              <h2>规则与教程</h2>
+              <p>查看基本规则、战斗流程，以及全部二十四式的动画演示。</p>
+            </div>
+            <button class="primary-btn compact" type="button" id="guide-open">进入教程 <span>→</span></button>
+          </div>
+        </div>
+
+        <div class="settings-card settings-card-secondary">
+          <div class="setting-row">
+            <div class="setting-copy">
+              <span class="setting-tag">ACHIEVEMENTS</span>
+              <h2>成就</h2>
+              <p>查看已经解锁的成就与尚未完成的挑战。</p>
+            </div>
+            <button class="primary-btn compact" type="button" id="achievements-open">查看成就 <span>→</span></button>
+          </div>
+        </div>
+
+        <p class="settings-foot">更多设置将在后续版本开放。</p>
+      </div>
+    </section>
+
+    <!-- 规则与教程 -->
+    <section class="screen screen-guide" id="screen-guide" aria-labelledby="guide-title">
+      <header class="topbar">
+        <button class="back-btn" type="button" id="guide-back"><span>←</span> 返回</button>
+        <div class="brand-lockup brand-lockup-small">
+          <span class="brand-seal">结</span>
+          <span class="brand-copy"><b>GUIDE</b><small>规则与教程</small></span>
+        </div>
+        <span class="edition">HOW TO PLAY</span>
+      </header>
+      <div class="guide-content">
+        <header class="section-heading">
+          <p class="kicker"><span></span>RULES &amp; SKILLS<span></span></p>
+          <h1 id="guide-title">规则与教程</h1>
+          <p>基本规则、战斗流程与全部二十四式。点击任意招式查看动画演示。</p>
+        </header>
+        <div class="guide-rules" id="guide-rules"></div>
+        <div class="guide-skill-grid" id="guide-skills"></div>
+      </div>
+    </section>
+
+    <!-- 对战 -->
+    <section class="screen screen-battle" id="screen-battle" aria-labelledby="battle-title">
+      <header class="battle-top">
+        <div class="battle-brand">
+          <span class="brand-seal">结</span>
+          <div>
+            <b id="battle-title">单人演武</b>
+            <small><span id="battle-mode-text">1 V 1 · NASH PROTOCOL</span> <span class="battle-difficulty" id="battle-difficulty">普通</span></small>
+          </div>
+        </div>
+        <div class="round-pill"><span>ROUND</span><b id="round-number">01</b></div>
+        <div class="battle-tools">
+          <button class="debug-entry" type="button" id="debug-fab" hidden><i></i>DEBUG</button>
+          <button class="text-btn" type="button" id="battle-restart">重新开始</button>
+          <button class="text-btn is-quiet" type="button" id="battle-exit">退出对战</button>
+        </div>
+      </header>
+
+      <div class="battle-stage" id="battle-stage">
+        <div class="stage-atmosphere" aria-hidden="true">
+          <span class="stage-moon"></span>
+          <span class="stage-horizon"></span>
+          <span class="stage-floor"></span>
+          <span class="stage-seal seal-left">结</span>
+          <span class="stage-seal seal-right">界</span>
+          <span class="stage-flare"></span>
+        </div>
+        <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+        <div class="boss-backdrop" id="boss-backdrop" hidden aria-hidden="true">
+          <div class="boss-haze"></div>
+          <div class="boss-stripes"></div>
+          <div class="boss-dust d1"></div>
+          <div class="boss-dust d2"></div>
+          <div class="boss-dust d3"></div>
+          <div class="boss-green-glow"></div>
+        </div>
+
+        <div class="story-scene" id="story-scene" aria-hidden="true">
+          <div class="story-set set-prologue">
+            <div class="set-whiteboard"><span>?</span></div>
+            <div class="desk-row desk-row-back"><i></i><i></i><i></i><i></i></div>
+            <div class="desk-row desk-row-front"><i></i><i></i><i></i><i></i></div>
+            <div class="set-paper-man"></div>
+          </div>
+          <div class="story-set set-yard">
+            <div class="set-rain"></div>
+            <div class="set-shed"><i></i></div>
+            <div class="set-orange-tree"><span class="tree-crown"></span><span class="tree-trunk"></span><i class="orange o1"></i><i class="orange o2"></i><i class="orange o3"></i></div>
+            <div class="set-ground-line"></div>
+          </div>
+          <div class="story-set set-ticket">
+            <div class="set-rain"></div>
+            <div class="set-ticket-window"><div class="ticket-glow"></div><span class="ticket-bars"></span><b>借还</b></div>
+            <div class="set-counter"></div>
+            <div class="set-orange-tree small"><span class="tree-crown"></span><span class="tree-trunk"></span></div>
+          </div>
+          <div class="story-set set-workshop">
+            <div class="workshop-lamp"></div>
+            <div class="workshop-bench"></div>
+            <div class="wood-block b1"></div>
+            <div class="wood-block b2"></div>
+            <div class="wood-block b3"></div>
+            <div class="wood-block b4"></div>
+            <div class="bike-model"><span class="bike-wheel"></span><span class="bike-wheel rear"></span><span class="bike-frame"></span></div>
+            <div class="workshop-tools"></div>
+          </div>
+          <div class="story-set set-wash">
+            <div class="wash-wall"></div>
+            <div class="wash-door"></div>
+            <div class="wash-pipe"></div>
+            <div class="wash-drip d1"></div>
+            <div class="wash-drip d2"></div>
+            <div class="wash-bucket"></div>
+            <div class="wash-puddle"></div>
+          </div>
+        </div>
+
+        <div class="stage-round">
+          <span>ROUND <b id="round-number-center">01</b></span>
+          <small id="phase-label">等待出招</small>
+        </div>
+
+        <div class="combatant combatant-player" id="hud-player">
+          <div class="orb-shell">
+            <span class="orb-orbit"></span>
+            <span class="orb-aura"></span>
+            <span class="orb" id="player-orb"><b>你</b><small>P1</small></span>
+          </div>
+          <div class="combatant-plate">
+            <div class="plate-head"><span class="plate-side">PLAYER</span><b>你</b></div>
+            <div class="plate-hp"><span>生命</span><b id="player-hp">2.0</b></div>
+            <div class="hp-track"><span class="hp-fill" id="player-hp-bar"></span></div>
+            <div class="plate-resources">
+              <span class="resource"><i class="res-dot point-dot"></i>点数 <b id="player-pt">2</b></span>
+              <span class="resource"><i class="res-dot ticket-dot"></i>免单 <b id="player-tk">1</b></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="combatant combatant-ai" id="hud-ai">
+          <div class="orb-shell">
+            <span class="orb-orbit"></span>
+            <span class="orb-aura"></span>
+            <span class="orb" id="ai-orb"><b id="ai-orb-name">AI</b><small id="ai-orb-sub">NASH</small></span>
+          </div>
+          <div class="combatant-plate">
+            <div class="plate-head"><b id="ai-name">AI 对手</b><span class="plate-side" id="ai-side">NASH ENGINE</span></div>
+            <div class="plate-hp"><span>生命</span><b id="ai-hp">2.0</b></div>
+            <div class="hp-track"><span class="hp-fill" id="ai-hp-bar"></span></div>
+            <div class="plate-resources">
+              <span class="resource"><i class="res-dot point-dot"></i>点数 <b id="ai-pt">2</b></span>
+              <span class="resource"><i class="res-dot ticket-dot"></i>免单 <b id="ai-tk">1</b></span>
+            </div>
+            <div class="boss-lives" id="boss-lives" hidden>
+              <span>留样盒</span><b id="boss-lives-count">12</b>
+              <div class="boss-lives-dots" id="boss-lives-dots"></div>
+              <small id="boss-phase">第一阶段</small>
+            </div>
+          </div>
+        </div>
+
+        <aside class="stage-intel" aria-label="AI 情报">
+          <div class="intel-head">
+            <span class="intel-kicker"><i class="pulse-dot"></i>NASH CORE</span>
+            <span class="intel-state" id="ai-status">已就绪</span>
+          </div>
+          <div class="intel-row">
+            <div class="odds-ring" id="odds-ring" style="--odds:50">
+              <div><b id="ai-odds">50.0%</b><small>AI 胜率</small></div>
+            </div>
+            <div class="odds-off-note" id="odds-off-note" hidden>
+              <b>OFF</b><small>实时胜率<br>已关闭</small>
+            </div>
+            <p>从 63,504 个博弈状态中查表，按纳什均衡概率采样。<span>同时计算的不只是招式，还有你的习惯。</span></p>
+          </div>
+        </aside>
+
+        <div class="stage-caption" id="stage-caption" aria-live="polite"></div>
+      </div>
+
+      <section class="stage-skills" aria-labelledby="skills-title">
+        <header class="panel-head">
+          <div class="panel-title">
+            <span class="eyebrow">ARSENAL</span>
+            <h2 id="skills-title">招式谱 <small id="skills-count">24 式</small></h2>
+          </div>
+          <div class="type-legend" aria-label="招式类型图例">
+            <span class="legend-atk">攻击</span>
+            <span class="legend-op">运营</span>
+            <span class="legend-norm">防御</span>
+            <span class="legend-drain">吸费</span>
+            <span class="legend-counter">反制</span>
+          </div>
+        </header>
+        <div class="skill-grid" id="skill-grid" role="group" aria-label="选择招式"></div>
+        <p class="skill-hint" id="skill-hint">选择一式出招。灰色招式当前资源不足。</p>
+        <p class="skill-motto" aria-hidden="true">拍两下 · 定胜负</p>
+      </section>
+
+      <section class="stage-log" aria-labelledby="log-title">
+        <header class="log-head">
+          <h2 id="log-title">战况 <small>BATTLE LOG</small></h2>
+          <span id="log-count">0 回合</span>
+        </header>
+        <div class="log-body" id="log-body" role="log" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <!-- 退出 -->
+    <section class="screen screen-exit" id="screen-exit" aria-labelledby="exit-title">
+      <div class="exit-wrap">
+        <span class="exit-mark">别</span>
+        <p class="kicker"><span></span>UNTIL NEXT TIME<span></span></p>
+        <h1 id="exit-title">下次再拍。</h1>
+        <p>游戏已退出。浏览器若没有关闭标签页，直接关闭本页即可。</p>
+        <button class="primary-btn" type="button" id="exit-back">重新进入</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 多重攻击发数选择 -->
+  <div class="action-dock" id="action-dock" hidden>
+    <div class="dock-info">
+      <span class="dock-kicker">多重攻击 · 选择发数</span>
+      <strong id="dock-skill">枪</strong>
+      <span id="dock-detail">1 点 / 发</span>
+    </div>
+    <div class="stepper" aria-label="发数选择">
+      <button type="button" id="hit-minus" aria-label="减少一发">−</button>
+      <output id="hit-count" aria-live="polite">1</output>
+      <button type="button" id="hit-plus" aria-label="增加一发">＋</button>
+    </div>
+    <div class="dock-actions">
+      <button class="text-btn" type="button" id="dock-cancel">取消</button>
+      <button class="primary-btn compact" type="button" id="dock-confirm">出招</button>
+    </div>
+  </div>
+
+  <!-- Debug 实时面板 -->
+  <aside class="debug-console" id="debug-console" hidden aria-label="Debug 控制台">
+    <header class="debug-head">
+      <span><i></i>DEBUG CONSOLE</span>
+      <button type="button" id="debug-close" aria-label="关闭调试面板">×</button>
+    </header>
+    <p class="debug-note">修改立即生效，仅影响当前对局。</p>
+    <div class="debug-controls" id="debug-controls"></div>
+    <div class="debug-force">
+      <div class="debug-force-head">强制 AI 下一手</div>
+      <select id="debug-force-select" aria-label="选择 AI 下一手"></select>
+      <div class="debug-force-actions">
+        <button class="text-btn" type="button" id="debug-force-lock">锁定下一手</button>
+        <button class="text-btn" type="button" id="debug-force-clear">清除</button>
+      </div>
+      <p class="debug-force-status" id="debug-force-status">未锁定</p>
+    </div>
+    <footer class="debug-footer">
+      <button class="text-btn" type="button" id="debug-fill">双方补满</button>
+      <span>NASH TEST LAB</span>
+    </footer>
+  </aside>
+
+  <!-- 核爆全屏白场 -->
+  <div class="nuke-whiteout" id="nuke-whiteout" aria-hidden="true"></div>
+
+  <!-- 加载策略表 -->
+  <div class="overlay" id="loading-overlay" hidden>
+    <div class="loading-card" role="dialog" aria-modal="true" aria-labelledby="loading-title">
+      <div class="loading-mark"><span>结</span><i></i></div>
+      <p class="kicker"><span></span>LOADING NASH CORE<span></span></p>
+      <h2 id="loading-title">正在唤醒策略核心</h2>
+      <p id="loading-status">读取 63,504 个博弈状态……</p>
+      <div class="loading-track" id="loading-track" role="progressbar" aria-label="策略表加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><span id="loading-bar"></span></div>
+      <p class="loading-note" id="loading-note">首次进入需要解压约 2.4 MB 策略数据</p>
+      <div class="loading-actions">
+        <button class="text-btn" type="button" id="loading-cancel" hidden>返回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 拍手过场 -->
+  <div class="clap-layer" id="clap-layer" aria-hidden="true">
+    <div class="clap-burst">
+      <span class="clap-hand left-hand"></span>
+      <span class="clap-word">啪<small>·</small>啪</span>
+      <span class="clap-hand right-hand"></span>
+    </div>
+    <p class="clap-caption">第 <b id="clap-round">1</b> 回合</p>
+    <p class="clap-story-start" id="clap-story-start">游戏开始</p>
+  </div>
+
+  <!-- 故事：新/老玩家 -->
+  <div class="overlay" id="player-type-overlay" hidden>
+    <div class="story-difficulty-card player-type-card" role="dialog" aria-modal="true" aria-labelledby="player-type-title">
+      <p class="kicker"><span></span>FIRST TIME<span></span></p>
+      <h2 id="player-type-title">你是第一次来旧区吗？</h2>
+      <p class="story-difficulty-copy">新玩家会看到基本流程、初始招式与每次解锁介绍；老玩家直接进入章节。</p>
+      <div class="player-type-actions">
+        <button class="player-type-btn" type="button" data-player-type="new">
+          <b>新玩家</b><small>需要流程与招式介绍</small>
+        </button>
+        <button class="player-type-btn" type="button" data-player-type="old">
+          <b>老玩家</b><small>跳过所有教学</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 故事：新玩家教程 -->
+  <div class="overlay" id="story-tutorial" hidden>
+    <div class="story-difficulty-card tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+      <p class="kicker"><span></span>NEW PLAYER GUIDE<span></span></p>
+      <h2 id="tutorial-title">故事模式怎么玩</h2>
+      <ol class="tutorial-steps">
+        <li><b>选章节</b><span>章节选择只显示已解锁章节与下一章名称；未解锁章节不显示名称。</span></li>
+        <li><b>选难度</b><span>进入章节前选择地狱 / 困难 / 普通 / 简单，故事战斗沿用同一套 AI 难度。</span></li>
+        <li><b>看对话、打一场</b><span>点击 / 空格推进；长按空格跳过。战斗胜利后先出现「胜」，再进入剧情。</span></li>
+        <li><b>三个存档</b><span>章节完成自动保存；也可以在章节选择手动保存或清空当前档。</span></li>
+      </ol>
+      <div class="tutorial-skill-strip" id="tutorial-skill-strip"></div>
+      <div class="story-difficulty-actions">
+        <button class="text-btn" type="button" id="tutorial-close">先自己看看</button>
+        <button class="primary-btn" type="button" id="tutorial-skills">查看初始五式 <span>→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 招式动画详情 -->
+  <div class="overlay" id="skill-detail-overlay" hidden>
+    <div class="skill-detail-card" role="dialog" aria-modal="true" aria-labelledby="skill-detail-name">
+      <div class="skill-detail-preview" id="skill-detail-preview"></div>
+      <div class="skill-detail-copy">
+        <span class="setting-tag" id="skill-detail-label">SKILL</span>
+        <h2 id="skill-detail-name">技能</h2>
+        <p id="skill-detail-desc"></p>
+      </div>
+      <div class="skill-detail-actions">
+        <button class="text-btn" type="button" id="skill-detail-prev">上一式</button>
+        <button class="text-btn" type="button" id="skill-detail-next">下一式</button>
+        <button class="primary-btn compact" type="button" id="skill-detail-close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 故事：终章选择 -->
+  <div class="overlay" id="story-ending" hidden>
+    <div class="result-card story-ending-card" role="dialog" aria-modal="true" aria-labelledby="story-ending-title">
+      <p class="kicker"><span></span>GREEN HALL<span></span></p>
+      <h2 id="story-ending-title">现在，谁赢了？</h2>
+      <p class="story-ending-copy">绿厅的灯一排排熄灭。你手里还握着那张没有签字的单子。</p>
+      <div class="story-ending-actions">
+        <button class="ending-choice" type="button" data-ending="new"><b>《新账》</b><small>签下名字，接过账本。</small></button>
+        <button class="ending-choice" type="button" data-ending="unsettled"><b>《未结》</b><small>把单子翻到空白面。</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 故事：战斗开始确认 -->
+  <div class="story-battle-start" id="story-battle-start" hidden>
+    <div class="story-battle-start-box">
+      <span class="story-battle-start-kicker">BATTLE READY</span>
+      <h2 id="story-battle-start-title">战斗即将开始</h2>
+      <p id="story-battle-start-copy">对手已在场中等待。</p>
+      <button class="primary-btn" type="button" id="story-battle-start-btn">战斗开始 <span>→</span></button>
+    </div>
+  </div>
+
+  <!-- 故事：战斗转场 -->
+  <div class="battle-transition" id="battle-transition" hidden aria-hidden="true">
+    <div class="battle-transition-rings"></div>
+    <div class="battle-transition-slash"></div>
+    <div class="battle-transition-seal">战</div>
+    <p id="battle-transition-copy">战斗开始</p>
+  </div>
+
+  <!-- 故事：Boss 阶段切换 -->
+  <div class="boss-phase-overlay" id="boss-phase-overlay" hidden>
+    <div class="boss-phase-card">
+      <p class="kicker"><span></span>PHASE CHANGE<span></span></p>
+      <h2 id="boss-phase-title">第二阶段</h2>
+      <p class="boss-phase-line" id="boss-phase-line"></p>
+      <div class="boss-phase-info">
+        <span id="boss-phase-heal">生命 +1 · 点数 +2 · 免单 +1</span>
+        <span id="boss-phase-move">Boss 出招方式改变</span>
+      </div>
+      <button class="primary-btn" type="button" id="boss-phase-continue">继续战斗 <span>→</span></button>
+    </div>
+  </div>
+
+  <!-- 故事：难度 -->
+  <div class="overlay story-difficulty-overlay" id="story-difficulty-overlay" hidden>
+    <div class="story-difficulty-card" role="dialog" aria-modal="true" aria-labelledby="story-difficulty-title">
+      <p class="kicker"><span></span>CHOOSE DIFFICULTY<span></span></p>
+      <h2 id="story-difficulty-title">选择难度</h2>
+      <p class="story-difficulty-copy" id="story-difficulty-copy">序章 · 旧礼堂</p>
+      <div class="difficulty-grid story-difficulty-grid" id="story-difficulty-grid">
+        <button class="difficulty-card" type="button" data-story-difficulty="hell" aria-pressed="false">
+          <span class="difficulty-name">地狱</span><span class="difficulty-rate">AI 50%</span><span class="difficulty-desc">纯纳什 · 基准 100%</span>
+        </button>
+        <button class="difficulty-card" type="button" data-story-difficulty="hard" aria-pressed="false">
+          <span class="difficulty-name">困难</span><span class="difficulty-rate">AI 40%</span><span class="difficulty-desc">基准 80%</span>
+        </button>
+        <button class="difficulty-card" type="button" data-story-difficulty="normal" aria-pressed="false">
+          <span class="difficulty-name">普通</span><span class="difficulty-rate">AI 30%</span><span class="difficulty-desc">基准 60%</span>
+        </button>
+        <button class="difficulty-card" type="button" data-story-difficulty="easy" aria-pressed="false">
+          <span class="difficulty-name">简单</span><span class="difficulty-rate">AI 15%</span><span class="difficulty-desc">基准 30%</span>
+        </button>
+      </div>
+      <p class="difficulty-note" id="story-difficulty-note"></p>
+      <div class="story-difficulty-actions">
+        <button class="text-btn" type="button" id="story-difficulty-cancel">返回章节</button>
+        <button class="primary-btn" type="button" id="story-difficulty-start">进入章节 <span>→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 故事：长按跳过对话 -->
+  <div class="story-dialogue" id="story-dialogue" hidden>
+    <div class="story-dialogue-top">
+      <span id="story-dialogue-chapter">序章 · 旧礼堂</span>
+      <div class="story-dialogue-top-right">
+        <span id="story-dialogue-progress">1 / 1</span>
+        <button class="story-dialogue-exit" type="button" id="story-dialogue-exit">退出章节</button>
+      </div>
+    </div>
+    <div class="story-dialogue-box" id="story-dialogue-box">
+      <div class="story-speaker" id="story-speaker">阿结</div>
+      <p id="story-line"></p>
+      <div class="story-dialogue-hint">
+        <span>点击 / 空格继续</span>
+        <span class="story-hold-hint"><i id="story-hold-fill"></i>长按空格跳过</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 故事：战斗失败 -->
+  <div class="overlay" id="story-fail-overlay" hidden>
+    <div class="result-card story-fail-card" role="dialog" aria-modal="true" aria-labelledby="story-fail-title">
+      <p class="kicker"><span></span>BATTLE LOST<span></span></p>
+      <span class="result-seal" data-result="lose">负</span>
+      <h2 id="story-fail-title">这一场还没结束</h2>
+      <p class="story-fail-copy" id="story-fail-copy">你还可以再拍一次。</p>
+      <div class="story-fail-actions">
+        <button class="text-btn" type="button" id="story-fail-exit">退出章节</button>
+        <button class="primary-btn" type="button" id="story-fail-retry">重试本场 <span>↻</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 故事：章节完成 -->
+  <div class="overlay" id="story-complete-overlay" hidden>
+    <div class="result-card story-complete-card" role="dialog" aria-modal="true" aria-labelledby="story-complete-title">
+      <p class="kicker"><span></span>CHAPTER COMPLETE<span></span></p>
+      <span class="result-seal" data-result="win">结</span>
+      <h2 id="story-complete-title">序章完成</h2>
+      <p class="story-complete-copy" id="story-complete-copy"></p>
+      <div class="story-unlock-previews" id="story-unlock-previews" hidden></div>
+      <div class="story-reward-list" id="story-reward-list"></div>
+      <button class="primary-btn" type="button" id="story-complete-back">返回章节选择 <span>→</span></button>
+    </div>
+  </div>
+
+  <!-- 故事：胜利衔接 -->
+  <div class="story-victory" id="story-victory" hidden aria-hidden="true">
+    <div class="story-victory-bloom"></div>
+    <div class="story-victory-content">
+      <span class="story-victory-kicker">BATTLE CLEARED</span>
+      <b>胜</b>
+      <p id="story-victory-note">记忆回流</p>
+    </div>
+  </div>
+
+  <!-- 故事：战斗胜利后继续 -->
+  <div class="story-continue" id="story-continue" hidden>
+    <button class="story-continue-btn" type="button" id="story-continue-btn">
+      继续剧情 <span>点击 / 空格 / 回车</span>
+    </button>
+  </div>
+
+  <!-- Debug 密钥 -->
+  <div class="overlay debug-key-overlay" id="debug-key-overlay" hidden>
+    <div class="result-card debug-key-card" role="dialog" aria-modal="true" aria-labelledby="debug-key-title">
+      <p class="kicker"><span></span>DEBUG ACCESS<span></span></p>
+      <h2 id="debug-key-title">输入调试密钥</h2>
+      <p class="debug-key-copy">Debug 模式需要密钥。首次通关游戏后也会自动开放。</p>
+      <input class="debug-key-input" id="debug-key-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="······">
+      <p class="debug-key-error" id="debug-key-error"></p>
+      <div class="debug-key-actions">
+        <button class="text-btn" type="button" id="debug-key-cancel">取消</button>
+        <button class="primary-btn" type="button" id="debug-key-submit">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成就 -->
+  <div class="overlay achievements-overlay" id="achievements-overlay" hidden>
+    <div class="achievements-card" role="dialog" aria-modal="true" aria-labelledby="achievements-title">
+      <header class="achievements-head">
+        <div>
+          <p class="kicker"><span></span>ACHIEVEMENTS<span></span></p>
+          <h2 id="achievements-title">成就</h2>
+        </div>
+        <span id="achievements-count">0 / 7</span>
+      </header>
+      <div class="achievements-list" id="achievements-list"></div>
+      <div class="achievements-actions">
+        <button class="text-btn" type="button" id="achievements-reset">重置成就进度</button>
+        <button class="primary-btn compact" type="button" id="achievements-close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="achievement-toast" id="achievement-toast" hidden role="status" aria-live="polite">
+    <span class="achievement-toast-seal">成</span>
+    <div>
+      <small>ACHIEVEMENT UNLOCKED</small>
+      <b id="achievement-toast-name"></b>
+    </div>
+  </div>
+
+  <!-- 结果 -->
+  <div class="overlay" id="result-overlay" hidden>
+    <div class="result-card" id="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <p class="kicker"><span></span>DUEL COMPLETE<span></span></p>
+      <span class="result-seal" id="result-seal">胜</span>
+      <h2 id="result-title">胜负已分</h2>
+      <p id="result-sub">你击败了纳什策略 AI。</p>
+      <div class="result-stats">
+        <div><small>对局回合</small><b id="result-rounds">0</b></div>
+        <div><small>剩余生命</small><b id="result-hp">0.0</b></div>
+        <div><small>出招次数</small><b id="result-actions">0</b></div>
+      </div>
+      <div class="result-actions">
+        <button class="primary-btn" type="button" id="result-again">再战一局</button>
+        <button class="text-btn" type="button" id="result-replay">对局复盘</button>
+        <button class="text-btn" type="button" id="result-back">返回对战选择</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 对局复盘 -->
+  <div class="overlay replay-overlay" id="replay-overlay" hidden>
+    <div class="replay-panel" role="dialog" aria-modal="true" aria-labelledby="replay-title">
+      <header class="replay-head">
+        <div>
+          <p class="kicker"><span></span>POST-GAME REVIEW<span></span></p>
+          <h2 id="replay-title">对局复盘</h2>
+          <p id="replay-sub">逐回合检查双方的出招与资源变化。</p>
+        </div>
+        <button class="debug-close" type="button" id="replay-close" aria-label="关闭复盘">×</button>
+      </header>
+
+      <div class="replay-overview">
+        <div class="replay-round-control">
+          <button class="text-btn" type="button" id="replay-prev">← 上一回合</button>
+          <span>第 <b id="replay-index">1</b> / <span id="replay-total">1</span> 回合</span>
+          <button class="text-btn" type="button" id="replay-next">下一回合 →</button>
+        </div>
+        <div class="replay-timeline" id="replay-timeline" aria-label="回合选择"></div>
+      </div>
+
+      <div class="replay-body">
+        <section class="replay-detail" aria-label="回合数据">
+          <div class="replay-actions" id="replay-actions"></div>
+          <div class="replay-stats" id="replay-stats"></div>
+          <p class="replay-outcome" id="replay-outcome"></p>
+        </section>
+        <section class="replay-chart-panel" aria-label="胜率走势">
+          <header>
+            <div>
+              <span class="eyebrow">WIN RATE</span>
+              <h3>理论胜率走势</h3>
+            </div>
+            <span class="replay-chart-legend"><i></i>你的视角</span>
+          </header>
+          <div class="replay-chart" id="replay-chart"></div>
+          <p class="replay-chart-note">依据当前状态在纳什值表中的估值；终局点按胜负结算。</p>
+        </section>
+      </div>
+
+      <footer class="replay-footer">
+        <button class="text-btn" type="button" id="replay-back">返回结算</button>
+        <span>复盘只读取对局数据，不会重放动画。</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 通用确认 -->
+  <div class="overlay" id="confirm-overlay" hidden>
+    <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <p class="kicker"><span></span>PLEASE CONFIRM<span></span></p>
+      <h2 id="confirm-title">确定吗？</h2>
+      <p id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button class="text-btn" type="button" id="confirm-cancel">继续游戏</button>
+        <button class="primary-btn compact" type="button" id="confirm-ok">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">请启用 JavaScript 后再进入道场。</div>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

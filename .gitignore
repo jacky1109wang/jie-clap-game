@@ -1,0 +1,48 @@
+# 本仓库只保留可运行游戏、源码、测试与文档。
+# 大体积视频、原始录屏、构建产物、EXE 与压缩包走 GitHub Releases，不提交。
+
+# 视频 / 录音 / 录屏帧
+trailer/**/*.mp4
+trailer/**/*.wav
+trailer/clips/
+trailer/*.jpg
+*.mp4
+*.wav
+
+# EXE、压缩包、签名文件
+build/
+dist/*.exe
+dist/*.zip
+*.pfx
+*.p12
+*.key
+*.pem
+
+# 不重复提交 dist 里的单文件版（docs/index.html 是 GitHub Pages 用的那一份）
+dist/结-拍手对战.html
+dist/jie-standalone.html
+
+# 原始网页镜像 / 旧源码
+web/
+source/
+
+# 校验清单会随发布变化，不进入源码仓库
+SHA256SUMS
+
+# Python / Node / 工具缓存
+__pycache__/
+*.py[cod]
+*.pkl
+*.pkl.tmp
+checkpoint.pkl
+node_modules/
+.venv/
+venv/
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
