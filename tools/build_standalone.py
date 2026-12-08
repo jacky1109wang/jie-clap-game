@@ -8,6 +8,7 @@ file. It intentionally has no external dependencies.
 """
 from __future__ import annotations
 
+import argparse
 import base64
 import re
 from pathlib import Path
@@ -57,9 +58,17 @@ def build_bundle() -> str:
     )
 
 
-def main() -> None:
+def main(dragon_fx: bool = False, out_name: str = "结-拍手对战.html") -> None:
     DIST.mkdir(exist_ok=True)
     html = (GAME / "index.html").read_text(encoding="utf-8")
+    qr_data = base64.b64encode((GAME / "credit-qr.jpg").read_bytes()).decode("ascii")
+    html = html.replace('src="credit-qr.jpg"', f'src="data:image/jpeg;base64,{qr_data}"')
+    if dragon_fx:
+        html = html.replace(
+            '<script type="module" src="js/app.js"></script>',
+            '<script>window.__JIE_DRAGON_TITLE_FX__ = true;</script>\n'
+            '<script type="module" src="js/app.js"></script>',
+        )
 
     css_parts = []
     for name in ("game.css", "battle.css", "fx.css", "story.css"):
@@ -78,7 +87,7 @@ def main() -> None:
         raise RuntimeError("Could not find the four stylesheet links")
 
     tables = {}
-    for name in ("jie_V.json.gz", "jie_pi.json.gz", "jie_boss_pi.json.gz"):
+    for name in ("jie_V.json.gz", "jie_pi.json.gz", "jie_boss_pi.json.gz", "jie_story_pi.json.gz"):
         data = (GAME / "data" / name).read_bytes()
         tables[name] = base64.b64encode(data).decode("ascii")
 
@@ -119,13 +128,17 @@ def main() -> None:
         1,
     )
 
-    out = DIST / "结-拍手对战.html"
+    out = DIST / out_name
     out.write_text(html, encoding="utf-8")
-    ascii_out = DIST / "jie-standalone.html"
+    ascii_out = DIST / ("jie-standalone-dragon.html" if dragon_fx else "jie-standalone.html")
     ascii_out.write_bytes(out.read_bytes())
     print(f"built: {out} ({out.stat().st_size / 1024 / 1024:.2f} MB)")
     print(f"copy : {ascii_out}")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dragon-fx", action="store_true", help="enable 青龍波/金龍波 title FX")
+    parser.add_argument("--out", default="结-拍手对战.html")
+    args = parser.parse_args()
+    main(args.dragon_fx, args.out)

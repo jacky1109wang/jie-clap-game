@@ -42,3 +42,16 @@ p{phase}|{bossHp},{bossPt},{bossTk},{playerHp},{playerPt},{playerTk}
 ```
 
 游戏只会在 Boss 战读取该表；其他战斗仍读取原 `jie_pi.json.gz`。
+
+---
+
+## 非 Boss 剧情 AI（结升级同步）
+
+`train_story_ai.py` 训练非 Boss 剧情对手，在玩家获得「结」收益升级后，
+对手的「结」获得同样的 +1/+2。血量与免单数不变。
+
+- 状态：双方 HP 0.5~6.0、点数 0~20、免单 0~2
+- 玩家与 AI 都使用 24 式
+- 输出：`game/data/jie_story_pi.json.gz`
+- 策略键：`o1|...` / `o2|...`
+- 绿色怪捷仍使用 `jie_boss_pi.json.gz`，不读取此表

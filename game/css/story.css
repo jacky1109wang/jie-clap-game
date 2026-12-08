@@ -1288,6 +1288,8 @@ body.is-story-dialogue-active {
 .story-fail-card,
 .story-complete-card {
   width: min(560px, calc(100vw - 30px));
+  max-height: 90vh;
+  overflow: auto;
   text-align: center;
 }
 
@@ -3217,3 +3219,110 @@ body.is-story-dialogue-active {
 .overlay#confirm-overlay {
   z-index: 190;
 }
+
+/* ===== 章节升级逐条展示 ===== */
+.story-upgrade-reveal {
+  width: 100%;
+  margin: 14px 0 8px;
+  padding: 14px 14px 12px;
+  border: 1px solid rgba(230, 188, 120, 0.55);
+  border-radius: 10px;
+  background:
+    linear-gradient(135deg, rgba(230, 188, 120, 0.13), transparent 48%),
+    rgba(230, 188, 120, 0.035);
+  box-shadow: 0 0 32px rgba(230, 188, 120, 0.08) inset;
+}
+
+.story-upgrade-reveal > header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.story-upgrade-reveal > header span {
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.story-upgrade-reveal > header b {
+  color: var(--gold-bright);
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.story-upgrade-reveal > header small {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.story-upgrade-list {
+  display: grid;
+  gap: 7px;
+}
+
+.upgrade-item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid rgba(230, 188, 120, 0.15);
+  border-radius: 7px;
+  opacity: 0;
+  transform: translateY(8px);
+  background: rgba(0, 0, 0, 0.16);
+  transition: opacity 0.24s ease, transform 0.24s ease, border-color 0.24s ease;
+}
+
+.upgrade-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  border-color: rgba(230, 188, 120, 0.4);
+}
+
+.upgrade-item-index {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid rgba(230, 188, 120, 0.35);
+  border-radius: 50%;
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.upgrade-item-copy b {
+  display: block;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.upgrade-item-copy small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.upgrade-item-tag {
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.upgrade-item[data-kind="skill"] .upgrade-item-tag { color: #c9e3b0; }
+.upgrade-item[data-kind="hp"] .upgrade-item-tag { color: #d99a8c; }
+.upgrade-item[data-kind="pt"] .upgrade-item-tag { color: #e6c782; }
+.upgrade-item[data-kind="tk"] .upgrade-item-tag { color: #b4c7dc; }
+.upgrade-item[data-kind="op"] .upgrade-item-tag { color: #d7b8e6; }

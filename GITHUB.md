@@ -2,15 +2,119 @@
 
 目标：
 
+- 注册并保护一个新的 GitHub 账号；
 - 源码进 GitHub 仓库；
 - 用 GitHub Pages 提供一个可直接玩的网页；
 - EXE / zip / 预告片放到 Releases，不塞进 Git 历史。
 
 当前目录已经准备好：
 
-- `.gitignore`：排除 128 MB 预告片、EXE、压缩包、缓存；
+- `.gitignore`：排除大体积视频、EXE、压缩包、缓存；
 - `docs/index.html`：可直接玩的单文件网页；
 - `docs/.nojekyll`：避免 Pages 走 Jekyll。
+
+---
+
+## 零、注册一个新的 GitHub 账号
+
+### 1. 准备邮箱
+
+准备一个能正常收信的邮箱（QQ、163、Gmail、Outlook 都可以）。
+
+建议：
+
+- 这个邮箱只用于 GitHub 或至少不公开；
+- 记住邮箱密码；
+- 后面 GitHub 会发验证邮件。
+
+### 2. 打开注册页
+
+浏览器访问：
+
+<https://github.com/signup>
+
+### 3. 填写邮箱
+
+输入邮箱地址，点 **Continue**。
+
+### 4. 设置密码
+
+要求通常至少 8 位，建议使用：
+
+- 16 位以上；
+- 大小写字母 + 数字 + 符号；
+- 不和其它网站重复。
+
+### 5. 设置用户名
+
+用户名会出现在你的主页和 Pages 地址里：
+
+```text
+https://你的用户名.github.io/jie-clap-game/
+```
+
+建议：
+
+- 全小写；
+- 字母、数字、短横线；
+- 例如 `wangjiaqi-games`、`jie-clap-studio`；
+- 不要用会被误认为官方的名字；
+- 用户名以后可以改，但 Pages 地址会跟着变，所以最好一次定好。
+
+### 6. 完成人机验证
+
+按页面提示完成拼图/验证码。
+
+### 7. 选择 Free 计划
+
+新账号选择 **Free** 即可，足够：
+
+- 公开仓库；
+- GitHub Pages；
+- Releases。
+
+### 8. 验证邮箱
+
+GitHub 会发一封验证邮件。
+
+打开邮件，点击验证链接。  
+如果没收到：
+
+- 检查垃圾箱；
+- 等待几分钟；
+- 在 GitHub 设置里重新发送。
+
+### 9. 开启双重验证（2FA）
+
+GitHub 现在对参与代码协作的账号通常要求 2FA。
+
+路径：
+
+```text
+右上角头像 → Settings → Password and authentication → Two-factor authentication
+```
+
+推荐：
+
+- 使用 Microsoft Authenticator / Google Authenticator / 1Password；
+- 扫描二维码；
+- 保存 **恢复代码**（Recovery codes）到离线位置。
+
+不要把恢复代码截图发到网上。
+
+### 10. 设置邮箱隐私
+
+路径：
+
+```text
+Settings → Emails
+```
+
+建议：
+
+- 勾选 **Keep my email addresses private**；
+- 使用 GitHub 提供的 `noreply` 邮箱；
+- 不要在公开仓库里提交真实私人邮箱。
 
 ---
 
@@ -19,7 +123,7 @@
 1. 打开 <https://desktop.github.com/download/>。
 2. 下载 Windows 版并安装。
 3. 启动后选择 **Sign in to GitHub.com**。
-4. 浏览器会打开 GitHub 登录页，登录你已注册的账号。
+4. 浏览器会打开 GitHub 登录页，登录你刚注册的账号。
 5. 授权后回到 GitHub Desktop。
 
 GitHub Desktop 自带 Git，不需要另外安装 Git。

@@ -114,6 +114,85 @@ export function chosenActionScore(action) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Non-boss story policies with symmetric 结 upgrades                  */
+/* ------------------------------------------------------------------ */
+
+const STORY_HP = [1, 2, 3, 4, 5, 6, 8, 10, 12];
+
+function storyHpBucket(value) {
+  let best = STORY_HP[0];
+  for (const choice of STORY_HP) {
+    if (Math.abs(choice - value) < Math.abs(best - value)) best = choice;
+  }
+  return best;
+}
+
+function storyPtBucket(value) {
+  return Math.max(0, Math.min(20, Math.floor(value / 2) * 2));
+}
+
+export function storyStateKey(player, opponent, gain) {
+  const h0 = storyHpBucket(Math.max(1, Math.ceil(player.hp * 2)));
+  const h1 = storyHpBucket(Math.max(1, Math.ceil(opponent.hp * 2)));
+  const pt0 = storyPtBucket(player.pt);
+  const pt1 = storyPtBucket(opponent.pt);
+  const tk0 = Math.max(0, Math.min(2, Math.floor(player.tk)));
+  const tk1 = Math.max(0, Math.min(2, Math.floor(opponent.tk)));
+  return `o${gain}|${h0},${pt0},${tk0},${h1},${pt1},${tk1}`;
+}
+
+export function chooseStoryPolicyAction(game, policy, gain, rng = Math.random, difficultyKey = "hell", options = {}) {
+  const me = game.players[1];
+  const opponent = game.players[0];
+  const stateOpponent = options.capPlayerPoints
+    ? { ...opponent, pt: Math.min(3, opponent.pt || 0) }
+    : opponent;
+  const key = storyStateKey(me, stateOpponent, gain);
+  const entries = policy?.[key] || null;
+  const mode = getDifficulty(difficultyKey);
+  if (mode.mistakeChance > 0 && rng() < mode.mistakeChance) {
+    const legal = legalActions(me);
+    if (legal.length > 0) {
+      const chosen = legal[Math.floor(rng() * legal.length)];
+      return {
+        sid: chosen.sid, n: chosen.n, probability: 1 / legal.length,
+        source: "story-op-mistake", difficulty: mode.key, stateKey: key, tableHit: Boolean(entries),
+      };
+    }
+  }
+  if (!entries || entries.length === 0) {
+    const legal = legalActions(me);
+    const fallback = legal[0] || { sid: 9, n: 1 };
+    return { ...fallback, probability: 1, source: "story-op-fallback", stateKey: key, tableHit: false, difficulty: mode.key };
+  }
+  const legal = entries
+    .map(([sid, n, probability]) => ({ sid, n, probability }))
+    .filter((entry) => {
+      const sk = SKILLS[entry.sid];
+      return sk && Number.isInteger(entry.n) && entry.n >= 1 &&
+        Number.isFinite(entry.probability) && entry.probability > 0 &&
+        canAfford(me, sk, entry.n) && entry.n <= maxHits(me, sk);
+    });
+  if (legal.length === 0) {
+    const pool = legalActions(me);
+    const fallback = pool[0] || { sid: 9, n: 1 };
+    return { ...fallback, probability: 1, source: "story-op-fallback", stateKey: key, tableHit: true, difficulty: mode.key };
+  }
+  const total = legal.reduce((sum, entry) => sum + entry.probability, 0);
+  let roll = rng() * total;
+  let chosen = legal[legal.length - 1];
+  for (const entry of legal) {
+    roll -= entry.probability;
+    if (roll <= 0) { chosen = entry; break; }
+  }
+  return {
+    sid: chosen.sid, n: chosen.n, probability: chosen.probability / total,
+    rawProbability: chosen.probability, stateKey: key, tableHit: true,
+    alternatives: legal.length, difficulty: mode.key, source: "story-op-policy",
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Boss-only phase policies                                            */
 /* ------------------------------------------------------------------ */
 

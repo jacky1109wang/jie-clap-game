@@ -5,7 +5,7 @@ import {
   createGame, canAfford, maxHits, runRound, defValid, legalActions, ptMaxFor, singleCost,
 } from "./engine.js";
 import {
-  chooseAiAction, chooseBossAction, theoreticalAiWinRate,
+  chooseAiAction, chooseBossAction, chooseStoryPolicyAction, theoreticalAiWinRate,
 } from "./ai.js";
 import { BattleFX } from "./fx.js";
 import { GameAudio } from "./audio.js";
@@ -32,6 +32,11 @@ const ACHIEVEMENTS = [
   { id: "three-gun", name: "三枪神迹",  desc: "玩家使用三枪，对手使用单个不小于 6 费的招式，并打成平手。" },
   { id: "supplier", name: "更换供应商", desc: "通关故事模式。" },
   { id: "quick-draw", name: "快枪手",   desc: "连续两局在对战模式第一回合使用两枪击败对手。" },
+];
+const CREDITS = [
+  { name: "王家棋大帅哥", role: "游戏制作" },
+  { name: "Peterpang", role: "技术顾问" },
+  { name: "y.c.y", role: "文学顾问" },
 ];
 const LIVE_ODDS_KEY = "jie_show_live_odds_v1";
 const DIFFICULTY_KEY = "jie_difficulty_v1";
@@ -186,7 +191,20 @@ const ui = {
   storyCompleteTitle: $("story-complete-title"),
   storyCompleteCopy: $("story-complete-copy"),
   storyRewardList: $("story-reward-list"),
+  storyUpgradeReveal: $("story-upgrade-reveal"),
+  storyUpgradeList: $("story-upgrade-list"),
+  storyUpgradeCount: $("story-upgrade-count"),
   storyCompleteBack: $("story-complete-back"),
+  creditsOverlay: $("credits-overlay"),
+  creditsRoll: $("credits-roll"),
+  creditsList: $("credits-list"),
+  creditsQr: $("credits-qr"),
+  creditsClose: $("credits-close"),
+  creditsHint: $("credits-hint"),
+  creditsStaticOverlay: $("credits-static-overlay"),
+  creditsStaticList: $("credits-static-list"),
+  creditsStaticClose: $("credits-static-close"),
+  menuCredits: $("menu-credits"),
   storyVictory: $("story-victory"),
   storyVictoryNote: $("story-victory-note"),
   storyContinue: $("story-continue"),
@@ -252,12 +270,19 @@ const app = {
   confirmAction: null,
   toastTimer: null,
   achievementToastTimer: null,
+  rewardRevealTimers: [],
+  creditsTimer: null,
+  creditsSkipTimer: null,
+  creditsActive: false,
+  creditsFromEnding: false,
+  creditsAnimationHandler: null,
   screen: "home",
   debugEnabled: readDebugPreference(),
   debugOpen: false,
   achievements: readAchievements(),
   forcedAiMove: null,
   versusMatch: null,
+  guideDemo: null,
   showLiveOdds: readLiveOddsPreference(),
   difficulty: readDifficultyPreference(),
   replay: null,
@@ -419,6 +444,99 @@ function openAchievements() {
 
 function closeAchievements() {
   ui.achievementsOverlay.hidden = true;
+}
+
+function fillCreditsList(container, withThanks = false) {
+  if (!container) return;
+  container.replaceChildren();
+  for (const person of CREDITS) {
+    const row = document.createElement("div");
+    row.className = "credits-person";
+    const name = document.createElement("b");
+    name.textContent = person.name;
+    const role = document.createElement("span");
+    role.textContent = person.role;
+    row.append(name, role);
+    container.append(row);
+  }
+  if (withThanks) {
+    const thanks = document.createElement("p");
+    thanks.className = "credits-thanks";
+    thanks.textContent = "鸣谢：全体市北人";
+    container.append(thanks);
+  }
+}
+
+function openCreditsStatic() {
+  fillCreditsList(ui.creditsStaticList, true);
+  ui.creditsStaticOverlay.hidden = false;
+  audio.ui("toggle");
+}
+
+function closeCreditsStatic() {
+  ui.creditsStaticOverlay.hidden = true;
+}
+
+function startCreditsRoll(fromEnding = false) {
+  clearTimeout(app.creditsTimer);
+  clearTimeout(app.creditsSkipTimer);
+  app.creditsFromEnding = fromEnding;
+  fillCreditsList(ui.creditsList, false);
+  ui.creditsStaticOverlay.hidden = true;
+  ui.creditsOverlay.hidden = false;
+  ui.creditsRoll.hidden = false;
+  ui.creditsQr.hidden = true;
+  ui.creditsQr.classList.remove("is-visible");
+  ui.creditsHint.hidden = false;
+  ui.creditsRoll.classList.remove("is-rolling");
+  ui.creditsRoll.style.setProperty("--credits-duration", "20s");
+  void ui.creditsRoll.offsetWidth;
+  if (app.creditsAnimationHandler) {
+    ui.creditsRoll.removeEventListener("animationend", app.creditsAnimationHandler);
+  }
+  app.creditsAnimationHandler = () => showCreditsQr();
+  ui.creditsRoll.addEventListener("animationend", app.creditsAnimationHandler, { once: true });
+  ui.creditsRoll.classList.add("is-rolling");
+  app.creditsActive = true;
+  // 动画结束后立即显示赞赏码；计时器只作为动画事件的兜底。
+  app.creditsSkipTimer = setTimeout(showCreditsQr, 21200);
+}
+
+function showCreditsQr() {
+  if (ui.creditsOverlay.hidden) return;
+  clearTimeout(app.creditsSkipTimer);
+  ui.creditsRoll.classList.remove("is-rolling");
+  ui.creditsRoll.hidden = true;
+  ui.creditsHint.hidden = true;
+  ui.creditsQr.hidden = false;
+  ui.creditsQr.classList.remove("is-visible");
+  void ui.creditsQr.offsetWidth;
+  ui.creditsQr.classList.add("is-visible");
+  app.creditsActive = true;
+  audio.ui("toggle");
+}
+
+function skipCredits() {
+  if (ui.creditsOverlay.hidden) return;
+  if (ui.creditsQr.hidden) {
+    showCreditsQr();
+  } else {
+    closeCredits();
+  }
+}
+
+function closeCredits() {
+  clearTimeout(app.creditsSkipTimer);
+  ui.creditsOverlay.hidden = true;
+  ui.creditsQr.hidden = true;
+  ui.creditsQr.classList.remove("is-visible");
+  ui.creditsRoll.classList.remove("is-rolling");
+  app.creditsActive = false;
+  if (app.creditsFromEnding) {
+    app.creditsFromEnding = false;
+    ui.storyComplete.hidden = true;
+    exitStoryChapter();
+  }
 }
 
 function readQuickStreak() {
@@ -671,6 +789,17 @@ function applyOpponentColor(opponent) {
   ui.aiHud.style.setProperty("--opponent-rgb", rgb);
 }
 
+function playerThreatensUnblockableFatal(game) {
+  if (!(app.story?.playerSkills || []).includes(3)) return false;
+  const player = game.players[0];
+  if ((player.pt || 0) < 6) return false;
+  const me = game.players[1];
+  const defenses = legalActions(me)
+    .map((action) => SKILLS[action.sid])
+    .filter((sk) => sk && ["NORM", "DRAIN", "COUNTER"].includes(sk.type));
+  return !defenses.some((def) => defValid(def, SKILLS[3]));
+}
+
 function chooseStoryAction(opponent, game) {
   if (app.story?.aiMode === "nash") {
     if (!app.tables?.policy) throw new Error("纳什策略表尚未装载");
@@ -681,6 +810,17 @@ function chooseStoryAction(opponent, game) {
         app.story.boss.phase || 1,
         Math.random,
         app.difficulty,
+      );
+    }
+    const playerOpGain = game.players[0]?.opGain || 0;
+    if (!app.story?.boss && app.tables?.storyPolicy) {
+      return chooseStoryPolicyAction(
+        game,
+        app.tables.storyPolicy,
+        Math.min(2, Math.max(0, playerOpGain)),
+        Math.random,
+        app.difficulty,
+        { capPlayerPoints: playerThreatensUnblockableFatal(game) },
       );
     }
     for (let attempt = 0; attempt < 48; attempt += 1) {
@@ -862,6 +1002,8 @@ async function handleBossLifeWin() {
 async function finishHiddenEnding() {
   const chapter = app.story?.chapter;
   if (!chapter || !app.story?.boss) return;
+  clearRewardRevealTimers();
+  ui.storyUpgradeReveal.hidden = true;
   app.story.boss.lives = 0;
   updateBossLives();
   ui.bossLives.hidden = true;
@@ -888,6 +1030,7 @@ async function finishHiddenEnding() {
   const memory = document.createElement("span");
   memory.textContent = `隐藏结局 · 记忆碎片 ${app.storyProgress.memories.length} 枚`;
   ui.storyRewardList.append(memory);
+  ui.storyCompleteBack.textContent = "通关游戏";
   ui.storyComplete.hidden = false;
 }
 
@@ -945,6 +1088,8 @@ function chooseStoryEnding(key) {
   app.storyProgress.ending = key;
   persistStoryProgress({ quiet: true });
   markGameCleared();
+  clearRewardRevealTimers();
+  ui.storyUpgradeReveal.hidden = true;
   ui.storyEnding.hidden = true;
   ui.storyComplete.classList.remove("is-hidden-ending");
   ui.storyCompleteTitle.textContent = ending.title;
@@ -955,7 +1100,68 @@ function chooseStoryEnding(key) {
   const memory = document.createElement("span");
   memory.textContent = `记忆碎片 ${app.storyProgress.memories.length} 枚`;
   ui.storyRewardList.append(memory);
+  ui.storyCompleteBack.textContent = "通关游戏";
   ui.storyComplete.hidden = false;
+}
+
+function clearRewardRevealTimers() {
+  for (const timer of app.rewardRevealTimers) clearTimeout(timer);
+  app.rewardRevealTimers = [];
+}
+
+function chapterUpgradeItems(chapter) {
+  if (!chapter?.rewards) return [];
+  const items = [];
+  for (const sid of chapter.rewards.skills || []) {
+    const sk = SKILLS[sid];
+    if (!sk) continue;
+    items.push({
+      kind: "skill",
+      tag: "新招式",
+      title: sk.name,
+      detail: `${costText(sk)} · ${TYPE_META[sk.type].label}`,
+    });
+  }
+  const bonuses = chapter.rewards.bonuses || {};
+  const bonusMeta = {
+    hp: { kind: "hp", tag: "生命", title: "生命上限 +1", detail: "之后每章以更高生命开场" },
+    pt: { kind: "pt", tag: "点数", title: "初始点数 +1", detail: "每场战斗开局多 1 点" },
+    tk: { kind: "tk", tag: "免单", title: "初始免单 +1", detail: "每场战斗开局多 1 张免单" },
+    opGain: { kind: "op", tag: "结", title: "结的收益 +1", detail: "每次使用「结」额外获得 1 点" },
+  };
+  for (const key of ["hp", "pt", "tk", "opGain"]) {
+    const value = Number(bonuses[key]) || 0;
+    if (value <= 0) continue;
+    const meta = bonusMeta[key];
+    items.push({ ...meta, detail: `${meta.detail}（+${value}）` });
+  }
+  return items;
+}
+
+function renderChapterUpgrades(chapter, firstClear) {
+  if (!ui.storyUpgradeReveal) return;
+  clearRewardRevealTimers();
+  ui.storyUpgradeList.replaceChildren();
+  const items = firstClear ? chapterUpgradeItems(chapter) : [];
+  ui.storyUpgradeReveal.hidden = items.length === 0;
+  if (!items.length) return;
+  ui.storyUpgradeCount.textContent = `本章 ${items.length} 项提升`;
+  items.forEach((item, index) => {
+    const timer = setTimeout(() => {
+      const row = document.createElement("div");
+      row.className = "upgrade-item";
+      row.dataset.kind = item.kind;
+      row.innerHTML = `
+        <span class="upgrade-item-index">${String(index + 1).padStart(2, "0")}</span>
+        <span class="upgrade-item-copy"><b>${item.title}</b><small>${item.detail}</small></span>
+        <span class="upgrade-item-tag">${item.tag}</span>
+      `;
+      ui.storyUpgradeList.append(row);
+      requestAnimationFrame(() => row.classList.add("is-visible"));
+      audio.ui("toggle");
+    }, 180 + index * 220);
+    app.rewardRevealTimers.push(timer);
+  });
 }
 
 function finishStoryChapter() {
@@ -975,11 +1181,14 @@ function finishStoryChapter() {
     return;
   }
   const nextChapter = chapter.next ? getStoryChapter(chapter.next) : null;
+  const upgradeItems = firstClear ? chapterUpgradeItems(chapter) : [];
   ui.storyCompleteTitle.textContent = `${chapter.order}完成`;
   ui.storyCompleteCopy.textContent = nextChapter
-    ? `${nextChapter.order}「${nextChapter.title}」已解锁。`
-    : "全部章节完成。";
+    ? `${nextChapter.order}「${nextChapter.title}」已解锁。${upgradeItems.length ? ` 获得 ${upgradeItems.length} 项提升。` : ""}`
+    : `全部章节完成。${upgradeItems.length ? ` 获得 ${upgradeItems.length} 项提升。` : ""}`;
   ui.storyRewardList.innerHTML = "";
+  ui.storyUpgradeReveal.hidden = true;
+  ui.storyUpgradeList.replaceChildren();
   ui.storyUnlockPreviews.innerHTML = "";
   ui.storyUnlockPreviews.hidden = true;
   const newSkills = firstClear ? (chapter.rewards?.skills || []) : [];
@@ -1000,13 +1209,10 @@ function finishStoryChapter() {
   }
   const rewardLines = [];
   if (firstClear) {
-    for (const sid of chapter.rewards?.skills || []) {
-      rewardLines.push(`招式 · ${SKILLS[sid]?.name || sid}`);
-    }
     for (const memory of chapter.rewards?.memories || []) {
-      rewardLines.push(`记忆 · ${memory}`);
+      rewardLines.push(`记忆碎片 · ${memory}`);
     }
-    if (chapter.rewards?.text) rewardLines.push(chapter.rewards.text);
+    if (chapter.rewards?.text && upgradeItems.length === 0) rewardLines.push(chapter.rewards.text);
   } else {
     rewardLines.push("本章已完成 · 重复挑战不重复发放奖励");
   }
@@ -1015,6 +1221,8 @@ function finishStoryChapter() {
     row.textContent = line;
     ui.storyRewardList.append(row);
   }
+  renderChapterUpgrades(chapter, firstClear);
+  ui.storyCompleteBack.textContent = "返回章节选择";
   ui.storyComplete.hidden = false;
 }
 
@@ -1023,6 +1231,8 @@ function exitStoryChapter() {
     toast("本回合正在结算，请稍候。");
     return;
   }
+  clearRewardRevealTimers();
+  clearTimeout(app.creditsTimer);
   hideStoryDialogue();
   stopStoryHold();
   ui.storyFail.hidden = true;
@@ -1185,7 +1395,7 @@ function renderGuide() {
     const meta = document.createElement("small");
     meta.textContent = `${costText(sk)} · ${TYPE_META[sk.type].label}`;
     card.append(name, meta);
-    card.addEventListener("click", () => openSkillDetail(SKILL_ORDER, SKILL_ORDER.indexOf(sid)));
+    card.addEventListener("click", () => startGuideDemo(sid));
     ui.guideSkills.append(card);
   }
 }
@@ -1193,6 +1403,13 @@ function renderGuide() {
 function openGuide() {
   renderGuide();
   showScreen("guide");
+}
+
+function startGuideDemo(sid) {
+  if (!SKILLS[sid]) return;
+  closeSkillDetail();
+  startBattle({ guideSkill: sid });
+  showScreen("battle");
 }
 
 function createEmptyStorySlots() {
@@ -1300,7 +1517,10 @@ function resetStorySlot() {
 
 function storyChapterStatus(chapter) {
   if (chapterCompleted(app.storyProgress, chapter.id)) return { label: "已完成", state: "complete" };
-  if (!chapterUnlocked(app.storyProgress, chapter.id)) return { label: "未解锁", state: "locked" };
+  if (!chapterUnlocked(app.storyProgress, chapter.id)) {
+    if (app.debugEnabled) return { label: "DEBUG", state: "ready" };
+    return { label: "未解锁", state: "locked" };
+  }
   return { label: "可挑战", state: "ready" };
 }
 
@@ -1338,7 +1558,7 @@ function renderStoryChapters() {
     card.className = `story-chapter-card is-${status.state}`;
     card.dataset.chapter = chapter.id;
     card.disabled = status.state === "locked";
-    const showName = status.state !== "locked" || index === nextLocked;
+    const showName = app.debugEnabled || status.state !== "locked" || index === nextLocked;
     card.innerHTML = `
       <span class="story-chapter-no">${String(index + 1).padStart(2, "0")}</span>
       <span class="story-chapter-kicker">${showName ? chapter.order : "LOCKED"}</span>
@@ -1364,7 +1584,7 @@ function renderStoryHub() {
       : lastCompleted
         ? `当前存档：${getStoryChapter(lastCompleted)?.order || lastCompleted}完成`
         : "当前存档：故事待开始";
-    ui.storyProgressNote.textContent = `${base}${p.memories.length ? ` · 记忆碎片 ${p.memories.length}` : ""}`;
+    ui.storyProgressNote.textContent = `${base}${p.memories.length ? ` · 记忆碎片 ${p.memories.length}` : ""}${app.debugEnabled ? " · DEBUG：全章节可选" : ""}`;
   }
   if (slot) {
     app.storyProgress = p;
@@ -1389,7 +1609,7 @@ function openStoryHub() {
 function openStoryDifficulty(chapterId) {
   const chapter = getStoryChapter(chapterId);
   if (!chapter || !chapter.playable) return;
-  if (!chapterUnlocked(app.storyProgress, chapter.id)) {
+  if (!app.debugEnabled && !chapterUnlocked(app.storyProgress, chapter.id)) {
     toast(`先完成${chapter.id === "chapter1" ? "序章" : "上一章"}。`);
     return;
   }
@@ -2090,15 +2310,23 @@ async function loadTables() {
         return bossPolicy;
       })
       .catch(() => null);
+    const storyPromise = fetchGzipJson("jie_story_pi.json.gz")
+      .then((storyPolicy) => {
+        if (storyPolicy) markTableReady(storyPolicy, "剧情结升级策略");
+        return storyPolicy;
+      })
+      .catch(() => null);
 
-    const [value, policy, bossPolicy] = await Promise.all([valuePromise, policyPromise, bossPromise]);
+    const [value, policy, bossPolicy, storyPolicy] = await Promise.all([
+      valuePromise, policyPromise, bossPromise, storyPromise,
+    ]);
     if (attempt !== app.loadAttempt) return false;
 
     if (!value || !policy || Object.keys(policy).length < 60000) {
       throw new Error("策略表数据不完整");
     }
 
-    app.tables = { value, policy, bossPolicy };
+    app.tables = { value, policy, bossPolicy, storyPolicy };
     setLoading(100, "策略核心已就绪", "63,504 个状态装载完成。准备开局。");
     audio.loadingReady();
     await sleep(300);
@@ -2128,11 +2356,26 @@ async function enterSinglePlayer() {
    对局生命周期
    ========================================================================== */
 
-function startBattle({ storyOpponent = null } = {}) {
-  app.mode = storyOpponent ? "story" : "versus";
+function guideAiActionFor(sid) {
+  let target = 9;
+  if ([10, 11, 19].includes(sid)) target = 1;        // 反弹 / 小防 / 摩擦 对枪
+  if ([15, 16, 13].includes(sid)) target = 3;        // 吸 / 大吸 / 大防 对致命
+  if (sid === 21) target = 6;                       // 收 对派波
+  if (sid === 22) target = 8;                       // 青龙收 对青龙波
+  if (sid === 23) target = 12;                      // 金龙收 对金龙波
+  if (sid === 17) target = 15;                      // 拉 对吸
+  if (sid === 18) target = 16;                      // 大拉 对大吸
+  if (sid === 20) target = 8;                       // 大摩 对青龙波
+  return { sid: target, n: 1, probability: 1, source: "guide-demo", tableHit: true };
+}
+
+function startBattle({ storyOpponent = null, guideSkill = null } = {}) {
+  const isGuide = Boolean(guideSkill);
+  app.mode = isGuide ? "guide" : storyOpponent ? "story" : "versus";
   app.game = createGame();
   app.forcedAiMove = null;
-  app.versusMatch = storyOpponent ? null : { quickWin: false, resolved: false };
+  app.guideDemo = isGuide ? { sid: guideSkill, aiAction: guideAiActionFor(guideSkill) } : null;
+  app.versusMatch = storyOpponent || isGuide ? null : { quickWin: false, resolved: false };
   if (storyOpponent) {
     const progress = normalizeStoryProgress(app.storyProgress);
     const [player, ai] = app.game.players;
@@ -2162,6 +2405,8 @@ function startBattle({ storyOpponent = null } = {}) {
         app.story.boss = null;
         ui.bossBackdrop.hidden = true;
         screenEls.battle.classList.remove("has-boss-backdrop");
+        // 非 Boss 剧情对手同步玩家的「结」收益升级；血量、免单不变。
+        ai.opGain = player.opGain || 0;
       }
       updateBossLives();
     }
@@ -2184,19 +2429,32 @@ function startBattle({ storyOpponent = null } = {}) {
     if (ui.bossBackdrop) ui.bossBackdrop.hidden = true;
     screenEls.battle.classList.remove("is-story", "is-story-dialogue", "is-story-battle-intro", "has-boss-backdrop");
     screenEls.battle.dataset.storyScene = "";
-    ui.battleTitle.textContent = "单人演武";
-    ui.battleModeText.textContent = "1 V 1 · NASH PROTOCOL";
-    ui.aiName.textContent = "AI 对手";
-    ui.aiSide.textContent = "NASH ENGINE";
-    ui.aiOrbName.textContent = "AI";
-    ui.aiOrbSub.textContent = "NASH";
-    ui.battleRestart.textContent = "重新开始";
-    ui.battleExit.textContent = "退出对战";
+    ui.battleTitle.textContent = isGuide ? "招式演示" : "单人演武";
+    ui.battleModeText.textContent = isGuide ? "TUTORIAL · SKILL DEMO" : "1 V 1 · NASH PROTOCOL";
+    ui.aiName.textContent = isGuide ? "演练对手" : "AI 对手";
+    ui.aiSide.textContent = isGuide ? "TRAINING" : "NASH ENGINE";
+    ui.aiOrbName.textContent = isGuide ? "演" : "AI";
+    ui.aiOrbSub.textContent = isGuide ? "DEMO" : "NASH";
+    ui.battleRestart.textContent = isGuide ? "重新演示" : "重新开始";
+    ui.battleExit.textContent = isGuide ? "返回教程" : "退出对战";
+    if (isGuide) {
+      const [player, ai] = app.game.players;
+      player.hp = 20;
+      player.maxHp = 20;
+      player.pt = 20;
+      player.tk = 2;
+      player.opGain = 0;
+      ai.hp = 20;
+      ai.maxHp = 20;
+      ai.pt = 20;
+      ai.tk = 2;
+      ai.opGain = 0;
+    }
   }
   app.busy = false;
   app.selected = null;
   app.pendingN = 1;
-  app.replay = storyOpponent ? null : {
+  app.replay = storyOpponent || isGuide ? null : {
     difficulty: app.difficulty,
     initial: snapshotPlayers(app.game.players),
     initialWinRate: playerWinRateFromSnapshot(app.game.players, false, null, app.difficulty),
@@ -2215,8 +2473,8 @@ function startBattle({ storyOpponent = null } = {}) {
   ui.log.innerHTML = "";
   ui.logCount.textContent = "0 回合";
   ui.phase.textContent = "等待出招";
-  ui.aiStatus.textContent = storyOpponent ? "剧情对手" : "已就绪";
-  setHint(DEFAULT_HINT);
+  ui.aiStatus.textContent = isGuide ? "配合演示" : storyOpponent ? "剧情对手" : "已就绪";
+  setHint(isGuide ? `演示模式：点击【${SKILLS[guideSkill].name}】出招。` : DEFAULT_HINT);
   renderAll();
   renderInitialLog();
 }
@@ -2288,6 +2546,10 @@ function restartBattle() {
     if (app.busy) toast("本回合正在结算，请稍候。");
     return;
   }
+  if (app.mode === "guide" && app.guideDemo) {
+    startGuideDemo(app.guideDemo.sid);
+    return;
+  }
   if (app.mode === "story") {
     if (!app.storyBattle) return;
     openConfirm({
@@ -2313,6 +2575,22 @@ function restartBattle() {
 function leaveBattle() {
   if (app.busy) {
     toast("本回合正在结算，请稍候。");
+    return;
+  }
+  if (app.mode === "guide") {
+    openConfirm({
+      title: "返回规则与教程？",
+      text: "本次招式演示不会保留，也不会影响成就或对战记录。",
+      okText: "返回教程",
+      onOk: () => {
+        app.game = null;
+        app.guideDemo = null;
+        app.busy = false;
+        hideResult();
+        closeDock();
+        showScreen("guide");
+      },
+    });
     return;
   }
   if (app.mode === "story") {
@@ -2405,7 +2683,7 @@ function paintStats(side, player) {
 
 function renderOdds() {
   if (!app.game) return;
-  if (app.mode === "story") {
+  if (app.mode === "story" || app.mode === "guide") {
     ui.oddsRing.hidden = true;
     ui.oddsOffNote.hidden = true;
     return;
@@ -2443,13 +2721,17 @@ function renderSkills() {
   for (const sid of ids) {
     const sk = SKILLS[sid];
     const max = maxHits(player, sk);
-    const disabled = !canAct || max < 1;
+    const demoLocked = app.mode === "guide" && app.guideDemo && app.guideDemo.sid !== sid;
+    const disabled = !canAct || max < 1 || demoLocked;
     const tile = createSkillTile(sk, {
       disabled,
-      reason: skillUnavailableReason(sk, player),
+      reason: demoLocked ? "演示模式只展示当前招式" : skillUnavailableReason(sk, player),
       n: max,
     });
     if (app.selected?.sid === sk.id && !disabled) tile.classList.add("is-selected");
+    if (app.mode === "guide" && app.guideDemo?.sid === sk.id && !disabled) {
+      tile.classList.add("is-selected");
+    }
     if (sk.multi && max > 1) {
       const badge = document.createElement("span");
       badge.className = "skill-badge";
@@ -2465,6 +2747,9 @@ function renderSkills() {
 
   if (app.busy) setHint("拍手 · 出招。双方招式即将揭晓……");
   else if (app.game.over) setHint("对局结束。可以再来一局，或返回对战选择。");
+  else if (app.mode === "guide" && app.guideDemo) {
+    setHint(`演示模式：点击【${SKILLS[app.guideDemo.sid].name}】出招。其他招式暂不可用。`);
+  }
 }
 
 function setHint(text, active = false) {
@@ -2476,13 +2761,22 @@ function resetHint() {
   if (!app.game) return;
   if (app.busy) setHint("拍手 · 出招。双方招式即将揭晓……");
   else if (app.game.over) setHint("对局结束。可以再来一局，或返回对战选择。");
-  else setHint(DEFAULT_HINT);
+  else if (app.mode === "guide" && app.guideDemo) {
+    setHint(`演示模式：点击【${SKILLS[app.guideDemo.sid].name}】出招。`);
+  } else setHint(DEFAULT_HINT);
 }
 
 function renderInitialLog() {
   const empty = document.createElement("div");
   empty.className = "log-empty";
-  if (app.mode === "story" && app.storyBattle) {
+  if (app.mode === "guide") {
+    const sk = SKILLS[app.guideDemo?.sid];
+    empty.innerHTML = `
+      <span class="log-empty-mark">结</span>
+      <p>招式演示 · ${sk?.name || ""}。<br>对手会配合这一式，点击招式出招。</p>
+      <small>演示不会计入成就或对战记录。</small>
+    `;
+  } else if (app.mode === "story" && app.storyBattle) {
     empty.innerHTML = `
       <span class="log-empty-mark">结</span>
       <p>你与${app.storyBattle.name}对坐。<br>${app.story?.chapter?.title || "旧区"}的风从桌边穿过。</p>
@@ -2594,6 +2888,7 @@ function floatDamage(side, amount) {
 
 async function commitAction(sid, n) {
   if (!app.game || app.busy || app.game.over) return;
+  if (app.mode === "guide" && app.guideDemo && app.guideDemo.sid !== sid) return;
   const player = app.game.players[0];
   const sk = SKILLS[sid];
   if (!sk || !canAfford(player, sk, n)) {
@@ -2617,19 +2912,22 @@ async function commitAction(sid, n) {
   let aiAction;
   let result;
   const isStory = app.mode === "story";
+  const isGuide = app.mode === "guide";
   try {
-    if (!isStory && !app.tables?.policy) throw new Error("策略表尚未装载");
-    const forcedAiAction = consumeForcedAiAction(app.game);
-    aiAction = forcedAiAction || (isStory
-      ? chooseStoryAction(app.storyBattle, app.game)
-      : chooseAiAction(app.game, app.tables.policy, Math.random, app.difficulty));
+    if (!isStory && !isGuide && !app.tables?.policy) throw new Error("策略表尚未装载");
+    const forcedAiAction = isGuide ? null : consumeForcedAiAction(app.game);
+    aiAction = forcedAiAction || (isGuide
+      ? app.guideDemo.aiAction
+      : isStory
+        ? chooseStoryAction(app.storyBattle, app.game)
+        : chooseAiAction(app.game, app.tables.policy, Math.random, app.difficulty));
     result = runRound(
       app.game,
       { sid, n },
       { sid: aiAction.sid, n: aiAction.n },
     );
-    checkCombatAchievements({ sid, n }, aiAction, result, isStory);
-    if (!isStory) recordReplayRound(result, { sid, n }, aiAction);
+    if (!isGuide) checkCombatAchievements({ sid, n }, aiAction, result, isStory);
+    if (!isStory && !isGuide) recordReplayRound(result, { sid, n }, aiAction);
   } catch (error) {
     console.error("[结] 回合结算失败：", error);
     app.busy = false;
@@ -2783,8 +3081,10 @@ function buildLogAction(label, action, side, aiAction) {
   const sk = SKILLS[action.sid];
   if (sk) {
     let cost = costText(sk);
-    if (sk.id === 9 && app.mode === "story" && side === "player") {
-      cost = `+${1 + (app.game?.players?.[0]?.opGain || 0)} 点`;
+    if (sk.id === 9 && app.mode === "story") {
+      const sideIndex = side === "player" ? 0 : 1;
+      const gain = app.game?.players?.[sideIndex]?.opGain || 0;
+      cost = `+${1 + gain} 点`;
     }
     row.append(makeElement("span", "log-cost", cost));
   }
@@ -3138,6 +3438,13 @@ function bindEvents() {
   ui.achievementsOverlay.addEventListener("click", (event) => {
     if (event.target === ui.achievementsOverlay) closeAchievements();
   });
+  ui.menuCredits.addEventListener("click", openCreditsStatic);
+  ui.creditsStaticClose.addEventListener("click", closeCreditsStatic);
+  ui.creditsStaticOverlay.addEventListener("click", (event) => {
+    if (event.target === ui.creditsStaticOverlay) closeCreditsStatic();
+  });
+  ui.creditsHint.addEventListener("click", skipCredits);
+  ui.creditsClose.addEventListener("click", closeCredits);
   $("player-type-overlay").addEventListener("click", (event) => {
     const button = event.target.closest("[data-player-type]");
     if (button) choosePlayerType(button.dataset.playerType);
@@ -3224,6 +3531,11 @@ function bindEvents() {
     exitStoryChapter();
   });
   ui.storyCompleteBack.addEventListener("click", () => {
+    if (app.story?.chapter?.isFinale) {
+      ui.storyComplete.hidden = true;
+      startCreditsRoll(true);
+      return;
+    }
     ui.storyComplete.hidden = true;
     exitStoryChapter();
   });
@@ -3232,6 +3544,21 @@ function bindEvents() {
     void beginPendingBattle();
   });
   ui.bossPhaseContinue.addEventListener("click", continueBossPhase);
+
+  document.addEventListener("keydown", (event) => {
+    if (ui.creditsOverlay.hidden) return;
+    if (event.code === "Space" || event.key === " ") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      skipCredits();
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      closeCredits();
+    }
+  }, true);
 
   document.addEventListener("keydown", (event) => {
     if (!ui.bossPhaseOverlay.hidden && (event.code === "Space" || event.key === " " || event.key === "Enter")) {

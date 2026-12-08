@@ -31,6 +31,7 @@ export class BattleFX {
     this.captionTimer = null;
     this.effectNodes = new Set();
     this.timers = new Set();
+    this.dragonTitleEnabled = Boolean(window.__JIE_DRAGON_TITLE_FX__);
     this.reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.canvasPointCache = null;
   }
@@ -490,6 +491,53 @@ export class BattleFX {
     ]);
     screen.classList.remove("is-windy");
     return true;
+  }
+
+  async showDragonTitle(skillId, blocked) {
+    if (!this.dragonTitleEnabled) return;
+    const name = skillId === 8 ? "青龍波" : "金龍波";
+    const tone = skillId === 8 ? "cyan" : "gold";
+    const title = document.createElement("div");
+    title.className = "fx-dragon-name";
+    title.dataset.dragon = tone;
+    for (let i = 0; i < name.length; i += 1) {
+      const ch = document.createElement("span");
+      ch.className = "fx-dragon-char";
+      ch.textContent = name[i];
+      ch.style.setProperty("--i", String(i));
+      title.append(ch);
+    }
+    const burst = document.createElement("span");
+    burst.className = "fx-dragon-title-burst";
+    title.prepend(burst);
+    this.layer.append(title);
+    this.effectNodes.add(title);
+    void title.offsetWidth;
+    title.classList.add("is-active");
+    if (blocked) {
+      await this.wait(720);
+      title.classList.add("is-shattered");
+      const chars = [...title.querySelectorAll(".fx-dragon-char")];
+      for (let c = 0; c < chars.length; c += 1) {
+        for (let i = 0; i < 5; i += 1) {
+          const shard = document.createElement("i");
+          shard.className = "fx-dragon-shard";
+          shard.style.setProperty("--sx", `${(Math.random() * 2 - 1) * 150}px`);
+          shard.style.setProperty("--sy", `${-30 - Math.random() * 100}px`);
+          shard.style.setProperty("--sr", `${(Math.random() * 2 - 1) * 260}deg`);
+          shard.style.left = `${18 + c * 32 + Math.random() * 8}%`;
+          shard.style.animationDelay = `${i * 18}ms`;
+          title.append(shard);
+        }
+      }
+      await this.wait(620);
+      this.remove(title);
+      return;
+    }
+    await this.wait(1080);
+    title.classList.add("is-fading");
+    await this.wait(430);
+    this.remove(title);
   }
 
   async dragon(side, target, { gold = false, big = false } = {}) {
@@ -1013,6 +1061,8 @@ export class BattleFX {
       { opacity: 1 },
     ], { duration: 700, easing: "ease-in-out" });
     this.whiteout.style.opacity = "1";
+    // 白场完全亮起后立刻收掉蘑菇云，避免它在白场/留样盒切换时停在屏幕中央。
+    this.remove(mushroom);
     await this.wait(250);
     return { heldWhiteout: true, nuke: true };
   }
@@ -1052,7 +1102,7 @@ export class BattleFX {
 
     this.caption(`${actionText(playerAction)}　对　AI · ${actionText(aiAction)}`, 3200);
     this.label(0, actionText(playerAction), "PLAYER");
-    this.label(1, actionText(aiAction), "NASH");
+    this.label(1, actionText(aiAction), "");
 
     const tasks = [];
     const defense = [null, null];
@@ -1124,6 +1174,9 @@ export class BattleFX {
       const targetAction = actions[targetSide];
       const def = defense[targetSide];
       const targetPoint = def ? def.point : this.point(targetSide);
+      const dragonTitleTask = [8, 12].includes(attackSkill.id)
+        ? this.showDragonTitle(attackSkill.id, blocked.has(targetSide))
+        : null;
       await this.performAttack(attackSide, actions[attackSide], targetPoint);
 
       if (def) {
@@ -1162,6 +1215,7 @@ export class BattleFX {
     for (const def of defense) {
       if (def?.active) await this.fadeDefense(def, 180);
     }
+    if (dragonTitleTask) await dragonTitleTask;
     await Promise.all(tasks);
     return { heldWhiteout: false };
   }

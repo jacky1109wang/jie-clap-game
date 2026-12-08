@@ -73,8 +73,13 @@
             <span class="menu-copy"><strong>选项与设置</strong><small>OPTIONS</small></span>
             <span class="menu-state is-live">进入 <i>↗</i></span>
           </button>
-          <button class="menu-item is-quiet" type="button" id="menu-exit">
+          <button class="menu-item" type="button" id="menu-credits">
             <span class="menu-index">04</span>
+            <span class="menu-copy"><strong>制作人员名单</strong><small>CREDITS</small></span>
+            <span class="menu-state is-live">查看 <i>↗</i></span>
+          </button>
+          <button class="menu-item is-quiet" type="button" id="menu-exit">
+            <span class="menu-index">05</span>
             <span class="menu-copy"><strong>退出游戏</strong><small>EXIT</small></span>
             <span class="menu-state">离开 <i>→</i></span>
           </button>
@@ -304,7 +309,7 @@
             <div class="setting-copy">
               <span class="setting-tag">GUIDE</span>
               <h2>规则与教程</h2>
-              <p>查看基本规则、战斗流程，以及全部二十四式的动画演示。</p>
+              <p>查看基本规则、战斗流程，以及全部二十四式的演示对战。</p>
             </div>
             <button class="primary-btn compact" type="button" id="guide-open">进入教程 <span>→</span></button>
           </div>
@@ -339,7 +344,7 @@
         <header class="section-heading">
           <p class="kicker"><span></span>RULES &amp; SKILLS<span></span></p>
           <h1 id="guide-title">规则与教程</h1>
-          <p>基本规则、战斗流程与全部二十四式。点击任意招式查看动画演示。</p>
+          <p>基本规则、战斗流程与全部二十四式。点击任意招式进入演示对战，并亲自出招。</p>
         </header>
         <div class="guide-rules" id="guide-rules"></div>
         <div class="guide-skill-grid" id="guide-skills"></div>
@@ -764,6 +769,14 @@
       <h2 id="story-complete-title">序章完成</h2>
       <p class="story-complete-copy" id="story-complete-copy"></p>
       <div class="story-unlock-previews" id="story-unlock-previews" hidden></div>
+      <div class="story-upgrade-reveal" id="story-upgrade-reveal" hidden>
+        <header>
+          <span>LEVEL UP</span>
+          <b>获得升级</b>
+          <small id="story-upgrade-count"></small>
+        </header>
+        <div class="story-upgrade-list" id="story-upgrade-list"></div>
+      </div>
       <div class="story-reward-list" id="story-reward-list"></div>
       <button class="primary-btn" type="button" id="story-complete-back">返回章节选择 <span>→</span></button>
     </div>
@@ -904,6 +917,46 @@
         <button class="text-btn" type="button" id="confirm-cancel">继续游戏</button>
         <button class="primary-btn compact" type="button" id="confirm-ok">确定</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 制作人员名单 / 通关滚动 -->
+  <div class="credits-overlay" id="credits-overlay" hidden>
+    <div class="credits-viewport">
+      <div class="credits-roll" id="credits-roll">
+        <p class="credits-kicker">A GAME BY</p>
+        <h2>结 · 拍手对战</h2>
+        <p class="credits-subtitle">制作人员名单</p>
+        <div class="credits-list" id="credits-list"></div>
+        <p class="credits-thanks">鸣谢：全体市北人</p>
+        <p class="credits-version">1.0-alpha_test</p>
+      </div>
+      <div class="credits-qr" id="credits-qr" hidden>
+        <p class="credits-kicker">THANK YOU FOR PLAYING</p>
+        <h2>如果你喜欢，请支持</h2>
+        <img src="credit-qr.jpg" alt="赞赏码">
+        <p>感谢你玩到这里。</p>
+        <button class="primary-btn compact" type="button" id="credits-close">关闭</button>
+      </div>
+    </div>
+    <button class="credits-hint" type="button" id="credits-hint">按 空格 跳过</button>
+  </div>
+
+  <div class="overlay credits-static-overlay" id="credits-static-overlay" hidden>
+    <div class="credits-static-card" role="dialog" aria-modal="true" aria-labelledby="credits-static-title">
+      <header>
+        <p class="kicker"><span></span>CREDITS<span></span></p>
+        <h2 id="credits-static-title">制作人员名单</h2>
+        <p class="credits-static-subtitle">结 · 拍手对战 · 1.0-alpha_test</p>
+      </header>
+      <div class="credits-static-body">
+        <div class="credits-list" id="credits-static-list"></div>
+        <figure class="credits-static-qr">
+          <img src="credit-qr.jpg" alt="赞赏码">
+          <figcaption>如果你喜欢，请支持</figcaption>
+        </figure>
+      </div>
+      <button class="primary-btn compact" type="button" id="credits-static-close">返回</button>
     </div>
   </div>
 

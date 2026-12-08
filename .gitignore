@@ -20,6 +20,8 @@ dist/*.zip
 
 # 不重复提交 dist 里的单文件版（docs/index.html 是 GitHub Pages 用的那一份）
 dist/结-拍手对战.html
+dist/结-拍手对战-龙名特效.html
+dist/jie-standalone-dragon.html
 dist/jie-standalone.html
 
 # 原始网页镜像 / 旧源码

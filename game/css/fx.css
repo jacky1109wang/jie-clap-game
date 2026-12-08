@@ -628,3 +628,134 @@
   82% { transform: translate(3px, -2px); }
   92% { transform: translate(-2px, 1px); }
 }
+
+/* ===== 青龙波 / 金龙波 招式名 ===== */
+.fx-dragon-name {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  z-index: 42;
+  display: flex;
+  gap: 0.02em;
+  align-items: center;
+  justify-content: center;
+  width: min(980px, 92%);
+  padding: 0 10px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.38s ease;
+}
+
+.fx-dragon-name.is-active {
+  opacity: 1;
+}
+
+.fx-dragon-name.is-fading {
+  opacity: 0;
+}
+
+.fx-dragon-char {
+  display: inline-block;
+  color: transparent;
+  font-family: "STXingkai", "华文行楷", "KaiTi", "楷体", "STKaiti", serif;
+  font-size: clamp(64px, 11vw, 138px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  opacity: 0;
+  transform-origin: 50% 72%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.18));
+  animation: dragon-char-in 0.66s cubic-bezier(0.12, 0.8, 0.2, 1) forwards;
+  animation-delay: calc(var(--i) * 0.2s);
+}
+
+.fx-dragon-name[data-dragon="cyan"] .fx-dragon-char {
+  background-image: linear-gradient(180deg, #f4ffff 0%, #b5ffff 24%, #43d8e2 48%, #1687a8 78%, #052f4a 100%);
+  filter: drop-shadow(0 0 12px rgba(88, 225, 235, 0.45)) drop-shadow(0 0 38px rgba(28, 157, 178, 0.28));
+}
+
+.fx-dragon-name[data-dragon="gold"] .fx-dragon-char {
+  background-image: linear-gradient(180deg, #fff9dc 0%, #ffe6a0 24%, #f4c76f 54%, #c98724 80%, #5d2d08 100%);
+  filter: drop-shadow(0 0 12px rgba(255, 212, 124, 0.45)) drop-shadow(0 0 40px rgba(214, 132, 42, 0.28));
+}
+
+@keyframes dragon-char-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-42px) scale(1.75) rotate(-9deg);
+    filter: blur(16px) brightness(2.8);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(5px) scale(0.96) rotate(1deg);
+    filter: blur(1px) brightness(1.45);
+  }
+  78% {
+    transform: translateY(-2px) scale(1.03) rotate(-0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+    filter: blur(0) brightness(1);
+  }
+}
+
+.fx-dragon-title-burst {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: 70%;
+  height: 120px;
+  transform: translate(-50%, -50%) scale(0.2);
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.3), transparent 62%);
+  animation: dragon-title-burst 0.8s ease-out 0.12s forwards;
+}
+
+@keyframes dragon-title-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  28% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+}
+
+.fx-dragon-name.is-shattered .fx-dragon-char {
+  animation: dragon-char-shatter 0.58s ease-in forwards;
+  animation-delay: 0s;
+}
+
+@keyframes dragon-char-shatter {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1); filter: blur(0); }
+  24% { opacity: 1; transform: translate(0, -7px) scale(1.06); filter: blur(0.5px) brightness(1.8); }
+  100% { opacity: 0; transform: translate(var(--sx, 0), var(--sy, -40px)) rotate(var(--sr, 18deg)) scale(0.45); filter: blur(9px); }
+}
+
+.fx-dragon-shard {
+  position: absolute;
+  top: 40%;
+  display: block;
+  width: 14px;
+  height: 42px;
+  opacity: 0;
+  background: linear-gradient(180deg, #eaffff, #42d8e2 55%, transparent);
+  clip-path: polygon(50% 0, 100% 38%, 62% 100%, 20% 72%, 0 22%);
+  animation: dragon-shard-fly 0.62s ease-out forwards;
+}
+
+.fx-dragon-name[data-dragon="gold"] .fx-dragon-shard {
+  background: linear-gradient(180deg, #fff6ce, #f4c76f 55%, transparent);
+}
+
+@keyframes dragon-shard-fly {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(0.4); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(0.12); }
+}
+
+@media (max-width: 640px) {
+  .fx-dragon-name { top: 8%; }
+  .fx-dragon-char { font-size: clamp(48px, 15vw, 86px); }
+}

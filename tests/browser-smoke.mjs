@@ -369,8 +369,8 @@ async function run() {
   })`);
   console.log("STORY_HUB", JSON.stringify(storyHub));
   if (storyHub.slots !== 3 || storyHub.chapters[0] !== "旧礼堂" || storyHub.chapters[1] !== "橘子树角落" ||
-      storyHub.chapters[2] !== "未解锁" || storyHub.states[1] !== "未解锁" ||
-      storyHub.chapters[3] !== "未解锁" || storyHub.states[3] !== "未解锁") {
+      storyHub.chapters[2] === "未解锁" || storyHub.states[2] !== "DEBUG" ||
+      storyHub.chapters[3] === "未解锁" || storyHub.states[3] !== "DEBUG") {
     throw new Error("故事模式章节/存档入口异常");
   }
 
